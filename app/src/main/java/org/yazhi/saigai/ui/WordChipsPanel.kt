@@ -6,7 +6,10 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
@@ -16,6 +19,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,7 +44,7 @@ import org.yazhi.saigai.speech.WordState
  * using only them. Nothing is spoken until the user presses "Speak it" — the brief
  * requires an explicit confirmation between generation and speech.
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun WordChipsPanel(languageMode: LanguageMode) {
     val context = LocalContext.current
@@ -55,6 +59,13 @@ fun WordChipsPanel(languageMode: LanguageMode) {
     val languageCode = if (languageMode == LanguageMode.ENGLISH) "en-IN" else "ta-IN"
     val state = client.state
     val chips = selected.mapNotNull { id -> words.firstOrNull { it.id == id } }
+    val requester = remember { BringIntoViewRequester() }
+
+    LaunchedEffect(state) {
+        if (state is WordState.Ready) {
+            runCatching { requester.bringIntoView() }
+        }
+    }
 
     Surface(
         shape = RoundedCornerShape(16.dp),
@@ -106,28 +117,35 @@ fun WordChipsPanel(languageMode: LanguageMode) {
 
             when (state) {
                 is WordState.Ready -> {
-                    Text(
-                        text = state.sentence,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        text = stringResource(R.string.words_confirm_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Button(
-                            onClick = { client.confirmAndSpeak(languageCode) },
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Text(stringResource(R.string.words_speak))
-                        }
-                        OutlinedButton(
-                            onClick = { client.discard() },
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Text(stringResource(R.string.words_discard))
+                    // The sentence is generated below the fold on a small screen. Without
+                    // this it is never readable, which is what two demo recordings showed.
+                    Column(
+                        modifier = Modifier.bringIntoViewRequester(requester),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Text(
+                            text = state.sentence,
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = stringResource(R.string.words_confirm_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Button(
+                                onClick = { client.confirmAndSpeak(languageCode) },
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text(stringResource(R.string.words_speak))
+                            }
+                            OutlinedButton(
+                                onClick = { client.discard() },
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text(stringResource(R.string.words_discard))
+                            }
                         }
                     }
                 }
