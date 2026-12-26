@@ -4,13 +4,25 @@ An offline, on-device Android bridge that turns isolated Indian Sign Language (I
 
 - **Scope:** v1.0 MVP, 20 high-priority hospital/bank/emergency/general phrases, Android only.
 - **Non-goals:** continuous ISL grammar, iOS/desktop/web, medical or legal advice.
-- **Offline by construction:** the app declares no `INTERNET` permission and no analytics dependency. Nothing leaves the device.
+- **Offline by construction (v1.0 baseline):** the app declares no `INTERNET` permission and no analytics dependency. Nothing leaves the device.
 
 The contract everything else follows is the frozen design doc: [`docs/decisions/DESIGN_DOC_B1.md`](docs/decisions/DESIGN_DOC_B1.md). Live status is [`CONTEXT.md`](CONTEXT.md); the doc index is [`docs/README.md`](docs/README.md).
 
-## What exists today
+## Status of this repository
 
-Milestone **M1 — Android app and Quick Cards foundation** is implemented:
+> **Forked for the Sarvam AI Year-End Hackathon 2026** (track: Open Initiative).
+> This repo starts from [`PREETHI2107/Saigai`](https://github.com/PREETHI2107/Saigai) at tag
+> [`pre-hackathon-baseline`](../../releases/tag/pre-hackathon-baseline). Everything below the
+> next heading was inherited; everything after it is hackathon work.
+
+The two sections are kept apart deliberately so a reviewer can tell what already existed
+from what was built between 26 and 29 December 2026.
+
+## Existing before the hackathon
+
+Inherited unchanged from the baseline tag — **not** written during the hackathon.
+
+Milestone **M1 — Android app and Quick Cards foundation** is implemented in the upstream tree:
 
 | Piece | Where |
 | --- | --- |
@@ -45,15 +57,43 @@ Wraps in per-ABI APKs (MediaPipe bundles OpenCV, so there is no universal APK):
 | `app/build/outputs/apk/debug/app-arm64-v8a-debug.apk` | **physical phone — this is the demo build** (~53 MB) |
 | `app/build/outputs/apk/debug/app-x86_64-debug.apk` | x86_64 emulator (~86 MB) |
 
-Last verified build: JDK 17.0.21.1, Android SDK 35 (build-tools 35.0.0), Gradle 8.11.1 via the committed wrapper. `lintDebug` 0 errors; remaining warnings are dependency-version pins, one plural-candidate and one autoboxing notice. APK permissions after merge: `CAMERA` only — `INTERNET` is stripped with `tools:node="remove"` because MediaPipe's Firebase transport adds it.
+Last verified build: JDK 17.0.21.1, Android SDK 35 (build-tools 35.0.0), Gradle 8.11.1 via the committed wrapper. `lintDebug` reports 0 errors and 8 warnings/infos: seven `GradleDependency` (dependency-version pins) and one `AutoboxingStateCreation`. APK permissions after merge: `CAMERA` only — `INTERNET` is stripped with `tools:node="remove"` because MediaPipe's Firebase transport adds it.
+
+> Corrected during the hackathon: this paragraph previously claimed "2 dependency-pin warnings
+> and one plural-candidate". A measured `lintDebug` run on 26 Dec 2026 reports seven dependency
+> pins and no plural issue. The APK sizes above were also measured, not estimated: 47.3 MB
+> (arm64-v8a) and 81.9 MB (x86_64).
 
 Device verification steps (Tamil glyphs, TTS voices, latency) are in [`docs/guides/BUILD_AND_RUN.md`](docs/guides/BUILD_AND_RUN.md#device-checks). They have **not** been run yet.
 
+## Built during the hackathon
+
+Work added after the baseline tag. Each entry is committed only once it builds and passes
+`scripts/check_m1.py`, tests and lint on a real toolchain.
+
+| Change | State |
+| --- | --- |
+| Toolchain portability: `build-debug.sh` / `.bat` no longer hardcode one machine's JDK path; both honour `SAIGAI_JDK` | done |
+| README split into inherited vs hackathon work; measured lint/APK figures replacing estimates | done |
+
+*(This table grows as milestones land. Nothing is listed here that has not been built and run.)*
+
 ## Build
 
-Requires JDK 17, Android SDK platform 35, and either the committed Gradle wrapper or Android Studio Ladybug+. Set `ANDROID_HOME` or `sdk.dir` in `local.properties`.
+Requires **JDK 17** and **Android SDK platform 35** (build-tools 35.0.0). The committed Gradle
+wrapper supplies Gradle 8.11.1 itself.
 
-On this machine the default `java` is JDK 25, which Gradle 8.11.1 cannot run on (it fails with the bare message "What went wrong: 25.0.1"). Use `build-debug.bat` / `build-debug.sh`, which pin JDK 17 for the build only. See [`docs/guides/BUILD_AND_RUN.md`](docs/guides/BUILD_AND_RUN.md).
+```bash
+export JAVA_HOME=/path/to/jdk-17
+export ANDROID_HOME=/path/to/android-sdk
+./gradlew :app:assembleDebug
+```
+
+Gradle 8.11.1 + AGP 8.7.3 will not run on JDK 21 or later; if your default `java` is newer, set
+`JAVA_HOME` to a JDK 17 as above or export `SAIGAI_JDK` and use `build-debug.sh` / `build-debug.bat`,
+which pin JDK 17 for the build only. See [`docs/guides/BUILD_AND_RUN.md`](docs/guides/BUILD_AND_RUN.md).
+
+`local.properties` (holding `sdk.dir`) is git-ignored; never commit it.
 
 ## Privacy and review status
 

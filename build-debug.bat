@@ -8,13 +8,22 @@ REM duration of the build only, so nothing else on your machine changes.
 REM
 REM Usage:  build-debug.bat            (debug APK)
 REM         build-debug.bat clean      (wipe build output first, then build)
+REM Set SAIGAI_JDK to a JDK 17 home before running.
 
 setlocal
-set "JAVA_HOME=C:\Users\preeb\Yazhi\tools\jdk17\jdk-17.0.21.1+2"
+
+if not defined SAIGAI_JDK (
+    echo ERROR: SAIGAI_JDK is not set.
+    echo Set it to a JDK 17 home, e.g.:
+    echo   set SAIGAI_JDK=C:\tools\jdk-17.0.21.1+2
+    echo Gradle 8.11.1 / AGP 8.7.3 cannot run on JDK 21 or later.
+    exit /b 1
+)
+
+set "JAVA_HOME=%SAIGAI_JDK%"
 
 if not exist "%JAVA_HOME%\bin\java.exe" (
-    echo ERROR: JDK 17 not found at %JAVA_HOME%
-    echo Install Temurin 17 or edit JAVA_HOME in this file.
+    echo ERROR: no JDK found at %JAVA_HOME%
     exit /b 1
 )
 
