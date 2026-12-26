@@ -147,6 +147,7 @@ class WordSentenceClient(
         1. Output only the sentence. No quotes, no explanation, no preamble.
         2. Use only the selected meanings. Do not invent details, advice or greetings.
         3. Keep it under 15 words.
+        4. Never claim that anything cures, prevents, treats or guarantees an outcome. If the chips are "pain" and "medicine", say that the person needs medicine for the pain — never that the medicine cures the pain. Express only a need or a request.
     """.trimIndent()
 
     private companion object {
