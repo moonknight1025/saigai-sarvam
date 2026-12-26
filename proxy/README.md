@@ -1,5 +1,14 @@
 # Saigai proxy (Cloudflare Worker)
 
+**Deployed:** <https://saigai-proxy.saigai-hack.workers.dev>
+
+Verified on 26 Dec 2026 from this machine:
+
+- `GET /health` → `{"ok":true,"limits":{...}}`
+- `POST /v1/chat` → `{"content":"proxy-ok","model":"sarvam-105b-conversations"}` (one paid call, secret confirmed wired)
+- `POST /v1/tts` with 3,000 chars → `413 text_too_long` (refused before calling Sarvam)
+- `POST /v1/tts` with `fr-FR` → `400 language_not_allowed`
+
 The only component that holds the Sarvam API key. The Android app talks to this
 Worker; the key never ships in the APK and is never in git.
 
@@ -56,13 +65,15 @@ npx wrangler login
 
 ### 2. Create the KV namespace
 
+Already created for this account (26 Dec 2026); the ids are committed in
+`wrangler.toml`. To recreate from scratch:
+
 ```bash
 npx wrangler kv namespace create USAGE
 npx wrangler kv namespace create USAGE --preview
 ```
 
-Paste the printed `id` and `preview_id` into `wrangler.toml`, replacing
-`REPLACE_WITH_KV_NAMESPACE_ID` / `REPLACE_WITH_KV_PREVIEW_ID`.
+Paste the printed `id` and `preview_id` into `wrangler.toml`.
 
 ### 3. Store the Sarvam key as a secret
 
@@ -85,24 +96,42 @@ npx wrangler deploy
 
 The output prints the Worker URL, e.g. `https://saigai-proxy.<subdomain>.workers.dev`.
 
+> **First-deploy gotcha:** a brand-new `workers.dev` subdomain needs a certificate
+> provisioned before HTTPS works. Right after the first deploy, `http://` answered
+> immediately while `https://` failed the TLS handshake (alert 40). It started
+> serving HTTPS about 90 seconds later. If you see handshake failures on a fresh
+> deploy, wait and retry rather than re-deploying.
+
+> **Preview URLs:** `preview_urls = false` in `wrangler.toml`. Every extra public
+> entry point is another way to spend the credit budget.
+
 ### 5. Verify
 
 ```bash
-curl https://saigai-proxy.<subdomain>.workers.dev/health
+curl https://saigai-proxy.saigai-hack.workers.dev/health
 ```
 
 Expect `{"ok":true,"limits":{...}}`. This route calls no Sarvam API and costs
-nothing.
+nothing. Note that Cloudflare's WAF returns `403 error code: 1010` for some
+non-browser user agents (Python's `urllib` was blocked here); use `curl` or a
+real HTTP client when verifying from a script.
 
 ### 6. Point the app at it
 
 The Worker URL goes into the app as `SAIGAI_PROXY_BASE_URL` (build config, not a
 secret). Until M2 adds the `INTERNET` permission the app cannot reach it at all —
-that is expected, because M1 lands the proxy before the app is allowed to talk.
+that is expected, because M1 landed the proxy before the app is allowed to talk.
 
-## Not done here
+## Deployed state (26 Dec 2026)
 
-Deployment was **not** performed: this machine has no Cloudflare credentials
-(`wrangler login` is interactive, no `CLOUDFLARE_API_TOKEN` is set). Everything
-above is verified locally under `workerd` via `wrangler dev`; the hosted URL does
-not exist yet and must not be claimed until step 4 has run.
+| Item | Value |
+| --- | --- |
+| Worker URL | `https://saigai-proxy.saigai-hack.workers.dev` |
+| Account | `supriyapadmashini@gmail.com` (`bdff86ea...`) — free plan |
+| `workers.dev` subdomain | `saigai-hack` (registered for this deploy; `saigai` was taken) |
+| KV namespace `USAGE` | `ca6cba78...` / preview `c06d4c3f...` |
+| `SARVAM_API_KEY` | stored as an encrypted Worker secret, never in git |
+| Preview URLs | disabled |
+
+Credit spend during M1: **1 chat call**. All 17 tests mock Sarvam, and the two
+limit checks were refused before reaching Sarvam.

@@ -75,7 +75,7 @@ Work added after the baseline tag. Each entry is committed only once it builds a
 | --- | --- |
 | Toolchain portability: `build-debug.sh` / `.bat` no longer hardcode one machine's JDK path; both honour `SAIGAI_JDK` | done |
 | README split into inherited vs hackathon work; measured lint/APK figures replacing estimates | done |
-| **M1 — serverless proxy** (`proxy/`, Cloudflare Worker): holds the Sarvam key, `/v1/tts`, `/v1/stt`, `/v1/chat`, rate limit + size limits + daily cap. 17 mocked tests pass; runs under `wrangler dev`. **Not deployed** — see [`proxy/README.md`](proxy/README.md) | built, deploy pending |
+| **M1 — serverless proxy** (`proxy/`, Cloudflare Worker): holds the Sarvam key, `/v1/tts`, `/v1/stt`, `/v1/chat`, rate limit + size limits + daily cap. 17 mocked tests pass; **deployed and verified live** at <https://saigai-proxy.saigai-hack.workers.dev> — see [`proxy/README.md`](proxy/README.md) | done |
 
 *(This table grows as milestones land. Nothing is listed here that has not been built and run.)*
 
