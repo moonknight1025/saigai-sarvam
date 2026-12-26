@@ -1,6 +1,7 @@
 package org.yazhi.saigai.tts
 
 import android.content.Context
+import android.media.MediaPlayer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import androidx.compose.runtime.getValue
@@ -18,11 +19,16 @@ enum class SpeakerStatus {
 }
 
 /**
- * On-device speech output for Quick Cards (M1).
+ * Speech output for Quick Cards.
  *
- * Design doc §4/§6: speech is produced by Android native TTS, entirely offline.
- * "Both" speaks Tamil first and then English, sequenced through
- * [UtteranceProgressListener] instead of two racing queue entries.
+ * v1.0 spoke everything through Android's on-device TTS. M2 adds bundled
+ * `bulbul:v4-flash` clips ([CardAudio]) and prefers them, so a device without a
+ * Tamil voice pack still speaks Tamil. Device TTS remains the fallback for any
+ * card whose clip is missing — that path is why [SpeakerStatus.TAMIL_VOICE_MISSING]
+ * can still surface.
+ *
+ * "Both" plays Tamil then English, sequenced on playback completion rather than
+ * by queueing two racing requests.
  */
 class PhraseSpeaker(private val appContext: Context) {
 
@@ -30,19 +36,26 @@ class PhraseSpeaker(private val appContext: Context) {
         private set
 
     private var tts: TextToSpeech? = null
-    private var pendingEnglish: String? = null
+    private var media: MediaPlayer? = null
+    private val queue = ArrayDeque<Utterance>()
     private var tamilAvailable = false
+    private var bundledAvailable = false
 
     private val tamil = Locale("ta", "IN")
     private val english = Locale("en", "IN")
 
+    /** One thing to say: a bundled clip when available, otherwise device TTS. */
+    private class Utterance(val assetPath: String?, val text: String, val locale: Locale)
+
     fun start() {
         if (tts != null) return
+        bundledAvailable = CardAudio.hasAny(appContext)
         tts = TextToSpeech(appContext) { initStatus -> onInitialised(initStatus) }
     }
 
     fun stop() {
-        pendingEnglish = null
+        queue.clear()
+        releaseMedia()
         tts?.stop()
         tts?.shutdown()
         tts = null
@@ -51,7 +64,8 @@ class PhraseSpeaker(private val appContext: Context) {
     private fun onInitialised(initStatus: Int) {
         val engine = tts ?: return
         if (initStatus != TextToSpeech.SUCCESS) {
-            status = SpeakerStatus.UNAVAILABLE
+            // Bundled clips do not need the engine at all.
+            status = if (bundledAvailable) SpeakerStatus.READY else SpeakerStatus.UNAVAILABLE
             return
         }
         tamilAvailable = engine.isLanguageAvailable(tamil) >= TextToSpeech.LANG_AVAILABLE
@@ -59,41 +73,96 @@ class PhraseSpeaker(private val appContext: Context) {
             override fun onStart(utteranceId: String?) = Unit
 
             override fun onDone(utteranceId: String?) {
-                val next = pendingEnglish ?: return
-                pendingEnglish = null
-                speakNow(next, english)
+                playNext()
             }
 
             @Suppress("OVERRIDE_DEPRECATION")
             override fun onError(utteranceId: String?) {
-                pendingEnglish = null
+                playNext()
             }
         })
-        status = if (tamilAvailable) SpeakerStatus.READY else SpeakerStatus.TAMIL_VOICE_MISSING
-    }
-
-    fun speak(phrase: Phrase, mode: LanguageMode) {
-        val engine = tts ?: return
-        pendingEnglish = null
-        engine.stop()
-        when {
-            tamilAvailable && mode.showsTamil() -> {
-                if (mode.showsEnglish()) pendingEnglish = phrase.en
-                speakNow(phrase.ta, tamil)
-            }
-            mode.showsEnglish() -> speakNow(phrase.en, english)
-            else -> {
-                // Tamil requested but no Tamil voice: fall back to English rather than silence,
-                // and let the UI surface tts_tamil_missing.
-                speakNow(phrase.en, english)
-            }
+        status = when {
+            bundledAvailable || tamilAvailable -> SpeakerStatus.READY
+            else -> SpeakerStatus.TAMIL_VOICE_MISSING
         }
     }
 
-    private fun speakNow(text: String, locale: Locale) {
+    fun speak(phrase: Phrase, mode: LanguageMode) {
+        queue.clear()
+        releaseMedia()
+        tts?.stop()
+
+        val tamilBundled = CardAudio.isBundled(appContext, phrase.id, CardAudio.TAMIL)
+        val englishBundled = CardAudio.isBundled(appContext, phrase.id, CardAudio.ENGLISH)
+
+        // Tamil is skipped only when neither a bundled clip nor a device voice can
+        // produce it; the UI already surfaces tts_tamil_missing in that case.
+        if (mode.showsTamil() && (tamilBundled || tamilAvailable)) {
+            queue.addLast(
+                Utterance(
+                    assetPath = if (tamilBundled) CardAudio.assetPath(phrase.id, CardAudio.TAMIL) else null,
+                    text = phrase.ta,
+                    locale = tamil,
+                )
+            )
+        }
+        if (mode.showsEnglish() || queue.isEmpty()) {
+            queue.addLast(
+                Utterance(
+                    assetPath = if (englishBundled) CardAudio.assetPath(phrase.id, CardAudio.ENGLISH) else null,
+                    text = phrase.en,
+                    locale = english,
+                )
+            )
+        }
+
+        playNext()
+    }
+
+    private fun playNext() {
+        val next = queue.removeFirstOrNull() ?: return
+        val assetPath = next.assetPath
+        if (assetPath != null && playAsset(assetPath)) return
+        // No usable clip: speak it with the device engine instead of going silent.
         val engine = tts ?: return
-        engine.language = locale
-        engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, UTTERANCE_ID)
+        engine.language = next.locale
+        engine.speak(next.text, TextToSpeech.QUEUE_FLUSH, null, UTTERANCE_ID)
+    }
+
+    private fun playAsset(assetPath: String): Boolean {
+        val player = MediaPlayer()
+        return try {
+            appContext.assets.openFd(assetPath).use { descriptor ->
+                player.setDataSource(
+                    descriptor.fileDescriptor,
+                    descriptor.startOffset,
+                    descriptor.length,
+                )
+                player.setOnCompletionListener {
+                    releaseMedia()
+                    playNext()
+                }
+                player.setOnErrorListener { _, _, _ ->
+                    releaseMedia()
+                    playNext()
+                    true
+                }
+                player.prepare()
+                player.start()
+            }
+            media = player
+            true
+        } catch (error: Exception) {
+            player.release()
+            false
+        }
+    }
+
+    private fun releaseMedia() {
+        val current = media ?: return
+        media = null
+        runCatching { current.stop() }
+        runCatching { current.release() }
     }
 
     private companion object {

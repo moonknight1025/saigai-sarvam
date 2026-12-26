@@ -39,6 +39,13 @@ android {
         compose = true
     }
 
+    // Bundled Quick Card audio (assets/audio/*.mp3, generated once by
+    // scripts/generate_card_audio.py) must stay uncompressed so MediaPlayer can
+    // open it with AssetManager.openFd instead of buffering it to a temp file.
+    androidResources {
+        noCompress += "mp3"
+    }
+
     // MediaPipe ships OpenCV + JNI libraries for four ABIs (~160 MB of .so files).
     // Splitting per ABI keeps the installable APK near 50 MB instead of 200 MB.
     // arm64-v8a is the demo phone; x86_64 is the emulator used for verification.

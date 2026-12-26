@@ -5,12 +5,19 @@ Owner: Project Lead (Saigai)
 Verified: 2026-11-26 · M1 commit · `assembleDebug` and `lintDebug` succeed with JDK 17 / SDK 35 / Gradle 8.11.1 · not yet verified on a device
 Scope: What is implemented, what is not, and what blocks each milestone. The contract is [`docs/decisions/DESIGN_DOC_B1.md`](docs/decisions/DESIGN_DOC_B1.md).
 
+> **Milestone numbering, hackathon fork.** This file describes the *inherited*
+> plan (M0–M5: M2 = sign recognition, M3 = STT). The hackathon effort in
+> [`README.md`](README.md#built-during-the-hackathon) uses its own M1–M7 order
+> (M1 = proxy, M2 = bundled voices, M3 = staff speech, M4 = words-to-sentence,
+> M5 = language packs, M6 = signs, M7 = submission). Read the README table for
+> what the hackathon actually built; keep the M0–M5 rows here for the inherited plan.
+
 ## Milestones
 
 | Milestone | State | Evidence or gap |
 | --- | --- | --- |
 | M0 — Scope and dataset readiness | **open** | 20-phrase shortlist drafted in `app/src/main/res/raw/phrases.json` with `review_status: pending-isl-and-tamil-native-review`. No ISL or native-Tamil sign-off, no data-collection protocol, no starter dataset. |
-| M1 — Android app and Quick Cards foundation | **built, device-verification pending** | `python scripts/check_m1.py` passes; `./gradlew :app:assembleDebug` produced `app-debug.apk` (9.1 MiB, `org.yazhi.saigai` 0.1.0-m1) and `./gradlew :app:lintDebug` reports 0 errors, 2 dependency-pin warnings. APK badging shows CAMERA as the only permission, no INTERNET, camera feature not required. |
+| M1 — Android app and Quick Cards foundation | **built, device-verification pending** | `python scripts/check_m1.py` passes; `./gradlew :app:assembleDebug` produced per-ABI APKs (arm64 51.8 MB, `org.yazhi.saigai` 0.1.0-m1) and `./gradlew :app:lintDebug` reports 0 errors, 7 dependency-pin warnings and 1 autoboxing notice. APK badging as of the hackathon build shows **CAMERA and INTERNET** (INTERNET added in v1.1 for the proxy only — see [`docs/decisions/DESIGN_NOTE_v1.1.md`](docs/decisions/DESIGN_NOTE_v1.1.md)), `ACCESS_NETWORK_STATE` stripped, camera feature not required. |
 | M2 — On-device sign recognition | **input stage built, classifier blocked** | Live CameraX preview + camera flip run on an Android 15 x86_64 emulator. MediaPipe Hand Landmarker (bundled `hand_landmarker.task`, CPU delegate) initialises and analyses frames. **No phrase classifier exists**: it requires the M0 dataset, which has not been collected or ISL-reviewed, so no gesture is mapped to a phrase. See "M2 partial" below. |
 | M3 — Speech-to-text | **open** | Mic button is a disabled placeholder; no STT engine, no `RECORD_AUDIO` permission. |
 | M4 — MVP verification | **open** | No benchmark device, no test report, no rollback switch beyond the manual Quick Cards tab. |

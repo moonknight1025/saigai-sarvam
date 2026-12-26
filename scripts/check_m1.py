@@ -7,7 +7,8 @@ can be verified without a device:
   * the phrase catalog is well formed, unique, bilingual, and covers all four categories
   * every UI string exists in both values/ and values-ta/ with the same keys
   * every R.string.<name> used from Kotlin is defined
-  * the manifest declares CAMERA and does NOT declare INTERNET (design doc §6)
+  * the manifest declares CAMERA and INTERNET, and strips ACCESS_NETWORK_STATE
+    (v1.1: INTERNET is used only for the Saigai proxy, never for camera data)
   * resources and the manifest are well-formed XML
 
 They do NOT prove the app builds, that Tamil glyphs shape correctly on a device, or
@@ -27,6 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "app" / "src" / "main" / "res"
+ASSETS_AUDIO = ROOT / "app" / "src" / "main" / "assets" / "audio"
 CATALOG = RES / "raw" / "phrases.json"
 STRINGS_EN = RES / "values" / "strings.xml"
 STRINGS_TA = RES / "values-ta" / "strings.xml"
@@ -38,10 +40,17 @@ MERGED_MANIFESTS = sorted(
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 TOOLS_NS = "{http://schemas.android.com/tools}"
 BANNED_PERMISSIONS = {
-    "android.permission.INTERNET": "design doc §6 requires on-device only",
-    "android.permission.ACCESS_NETWORK_STATE": "nothing may inspect the network",
+    "android.permission.ACCESS_NETWORK_STATE": "only direct ConnectivityManager use needs it; nothing may probe the network",
     "com.google.android.gms.permission.AD_ID": "no advertising ID, ever",
     "android.permission.RECORD_AUDIO": "belongs to M3; no STT code exists yet",
+}
+
+# v1.1: INTERNET moved from banned to required when the proxy landed (M2).
+# It is asserted present rather than ignored so a future removal is a deliberate
+# edit with a design-note change, not an accident.
+REQUIRED_PERMISSIONS = {
+    "android.permission.CAMERA": "sign capture (M6) and the Live Bridge screen",
+    "android.permission.INTERNET": "staff speech and replies go through the Saigai proxy",
 }
 
 CATEGORIES = {"hospital", "bank", "emergency", "general"}
@@ -155,14 +164,11 @@ def check_string_references() -> None:
 def check_manifest() -> None:
     text = MANIFEST.read_text(encoding="utf-8")
     permissions = manifest_permissions(MANIFEST)
-    check(
-        "android.permission.CAMERA" in permissions,
-        "manifest must declare android.permission.CAMERA",
-    )
-    check(
-        "android.permission.INTERNET" not in permissions,
-        "manifest must not declare INTERNET: design doc §6 requires on-device only",
-    )
+    for permission, reason in REQUIRED_PERMISSIONS.items():
+        check(
+            permission in permissions,
+            f"manifest must declare {permission}: {reason}",
+        )
     check(
         "com.google.android.gms.permission.AD_ID" not in permissions,
         "manifest must not declare the advertising ID permission",
@@ -210,16 +216,46 @@ def check_merged_manifest() -> None:
                 permission not in permissions,
                 f"merged manifest ({variant}) declares {permission}: {reason}",
             )
-        check(
-            "android.permission.CAMERA" in permissions,
-            f"merged manifest ({variant}) must still declare CAMERA",
-        )
+        for permission, reason in REQUIRED_PERMISSIONS.items():
+            check(
+                permission in permissions,
+                f"merged manifest ({variant}) must declare {permission}: {reason}",
+            )
+
+
+def check_card_audio(phrases: list[dict]) -> None:
+    """Every Quick Card must ship a Tamil and an English clip.
+
+    M2 bundles Sarvam bulbul:v4-flash audio so cards speak with the radio off and
+    on devices with no Tamil voice pack. A missing clip silently degrades a card
+    to device TTS, so it is checked rather than assumed.
+    """
+    if not ASSETS_AUDIO.is_dir():
+        fail("no bundled card audio: run python scripts/generate_card_audio.py")
+        return
+
+    missing: list[str] = []
+    empty: list[str] = []
+    for phrase in phrases:
+        base = str(phrase.get("id", "")).replace("-", "_")
+        for lang in ("ta", "en"):
+            path = ASSETS_AUDIO / f"{base}_{lang}.mp3"
+            if not path.is_file():
+                missing.append(path.name)
+            elif path.stat().st_size == 0:
+                empty.append(path.name)
+
+    check(not missing, f"missing bundled card audio: {sorted(missing)[:8]}")
+    check(not empty, f"empty bundled card audio: {sorted(empty)[:8]}")
+    if not missing and not empty:
+        print(f"card audio: {len(phrases) * 2} clips bundled (ta + en), offline playback covered")
 
 
 def main() -> int:
     check_xml()
     check_string_parity()
     phrases = check_catalog()
+    check_card_audio(phrases)
     check_string_references()
     check_manifest()
     check_merged_manifest()

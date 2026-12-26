@@ -6,24 +6,31 @@
     <uses-permission android:name="android.permission.CAMERA" />
 
     <!--
-      Removed at merge time. MediaPipe's transitive Firebase datatransport libraries
-      declare INTERNET and ACCESS_NETWORK_STATE so they can fetch models from a URL;
-      this app never does that (the model is a bundled asset). Without these two
-      lines the merged manifest silently gains INTERNET and the offline guarantee in
-      design doc §6 stops being enforced by the platform.
+      Deliberately declared from M2 onward (design note v1.1).
+
+      In v1.0 this app had no INTERNET permission at all and the offline claim was
+      enforced by the platform. The hackathon build sends one thing to the network:
+      staff speech and its simplified reply, through the Saigai proxy, which holds
+      the Sarvam key. Camera frames and hand landmarks never leave the device, there
+      is no analytics SDK, and the app never calls Sarvam directly.
     -->
-    <uses-permission
-        android:name="android.permission.INTERNET"
-        tools:node="remove" />
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!--
+      Still removed at merge time. MediaPipe's transitive Firebase datatransport
+      libraries declare ACCESS_NETWORK_STATE so they can fetch models from a URL;
+      this app never does that (the model is a bundled asset). Only DIRECT calls to
+      ConnectivityManager need this permission, and the app makes none.
+    -->
     <uses-permission
         android:name="android.permission.ACCESS_NETWORK_STATE"
         tools:node="remove" />
 
     <!--
-      Camera must stay optional so Quick Cards works on tablets and camera-less
-      counters. android.hardware.camera is spelled out because the CAMERA
-      permission implies it as required; without this line aapt would mark the
-      app incompatible with camera-less devices.
+      Camera stays optional so Quick Cards works on tablets and camera-less
+      counters. android.hardware.camera.any is spelled out because the CAMERA
+      permission implies it as required; without it aapt would mark the app
+      incompatible with camera-less devices.
     -->
     <uses-feature
         android:name="android.hardware.camera.any"
@@ -31,13 +38,6 @@
     <uses-feature
         android:name="android.hardware.camera"
         android:required="false" />
-
-    <!--
-      Deliberately absent: android.permission.INTERNET.
-      Design doc §6 requires 100% on-device processing; without INTERNET the
-      offline claim is enforced by the platform rather than by convention.
-      scripts/check_m1.py fails the build check if this permission is added.
-    -->
 
     <application
         android:allowBackup="false"

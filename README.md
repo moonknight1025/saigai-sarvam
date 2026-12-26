@@ -4,7 +4,7 @@ An offline, on-device Android bridge that turns isolated Indian Sign Language (I
 
 - **Scope:** v1.0 MVP, 20 high-priority hospital/bank/emergency/general phrases, Android only.
 - **Non-goals:** continuous ISL grammar, iOS/desktop/web, medical or legal advice.
-- **Offline by construction (v1.0 baseline):** the app declares no `INTERNET` permission and no analytics dependency. Nothing leaves the device.
+- **Offline where it matters:** Quick Cards, the camera and hand tracking all work in airplane mode, because every card ships with pre-synthesized audio. The hearing person's speech goes to Sarvam through **our own proxy** — the app holds no API key. The boundary is written down in [`docs/decisions/DESIGN_NOTE_v1.1.md`](docs/decisions/DESIGN_NOTE_v1.1.md), which supersedes the v1.0 "100% on-device" clause.
 
 The contract everything else follows is the frozen design doc: [`docs/decisions/DESIGN_DOC_B1.md`](docs/decisions/DESIGN_DOC_B1.md). Live status is [`CONTEXT.md`](CONTEXT.md); the doc index is [`docs/README.md`](docs/README.md).
 
@@ -73,6 +73,7 @@ Work added after the baseline tag. Each entry is committed only once it builds a
 
 | Change | State |
 | --- | --- |
+| **M2 — bundled Bulbul voices** | 20 cards × 2 languages synthesized once with `bulbul:v4-flash` (`nila_ta_customer`, `ishita_en_customer`) and shipped as `assets/audio/*.mp3` (939 KB, stored uncompressed); `PhraseSpeaker` prefers bundled clips and keeps device TTS only as a fallback; `INTERNET` added to the manifest and `check_m1.py` inverted to assert it; see [`docs/decisions/DESIGN_NOTE_v1.1.md`](docs/decisions/DESIGN_NOTE_v1.1.md) | built, not device-tested |
 | Toolchain portability: `build-debug.sh` / `.bat` no longer hardcode one machine's JDK path; both honour `SAIGAI_JDK` | done |
 | README split into inherited vs hackathon work; measured lint/APK figures replacing estimates | done |
 | **M1 — serverless proxy** (`proxy/`, Cloudflare Worker): holds the Sarvam key, `/v1/tts`, `/v1/stt`, `/v1/chat`, rate limit + size limits + daily cap. 17 mocked tests pass; **deployed and verified live** at <https://saigai-proxy.saigai-hack.workers.dev> — see [`proxy/README.md`](proxy/README.md) | done |
@@ -98,8 +99,11 @@ which pin JDK 17 for the build only. See [`docs/guides/BUILD_AND_RUN.md`](docs/g
 
 ## Privacy and review status
 
-- No camera frames, hand landmarks, or audio are written to disk or transmitted. `scripts/check_m1.py` fails if an `INTERNET` permission appears.
+- **Camera frames and hand landmarks never leave the device.** They are not inputs to any network call.
+- **Staff audio and text do.** They go app → Saigai proxy → Sarvam (`saaras:v4`, then `sarvam-105b`). Neither the app nor the Worker stores a recording. This is stated in-app and in [`DESIGN_NOTE_v1.1.md`](docs/decisions/DESIGN_NOTE_v1.1.md).
+- No analytics SDK, no advertising ID. `scripts/check_m1.py` fails if `AD_ID` or `ACCESS_NETWORK_STATE` appears, and fails if any of the 40 bundled clips is missing.
 - Phrase wording and ISL gesture definitions are **pending** sign-off by qualified ISL contributors and a native Tamil reviewer (M0). Until then, treat the catalog as provisional translation, not validated output.
+- Saigai is **not** a certified interpreter and **not** a medical or legal tool.
 
 ## Repo layout
 
