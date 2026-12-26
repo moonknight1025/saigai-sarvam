@@ -56,6 +56,16 @@
     <string name="staff_fail_empty">பேச்சு அடையாளம் காணப்படவில்லை.</string>
     <string name="staff_fail_network">பேச்சுச் சேவையை அணுக முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள்.</string>
 
+    <!-- Word chips (M4) -->
+    <string name="words_title">சொல் துண்டுகள்</string>
+    <string name="words_make_sentence">வாக்கியம் அமை</string>
+    <string name="words_composing">வாக்கியம் அமைக்கிறது…</string>
+    <string name="words_confirm_hint">நீங்கள் உறுதிப்படுத்தும் வரை எதுவும் பேசப்படாது.</string>
+    <string name="words_speak">பேசு</string>
+    <string name="words_discard">வேண்டாம்</string>
+    <string name="words_speaking">பேசுகிறது…</string>
+    <string name="words_failed">வாக்கியம் அமைக்க முடியவில்லை. மீண்டும் முயலுங்கள்.</string>
+
     <!-- Quick Cards screen -->
     <string name="categories_label">வகைகள்</string>
     <string name="category_hospital">மருத்துவமனை</string>

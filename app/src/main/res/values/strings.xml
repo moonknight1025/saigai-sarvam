@@ -56,6 +56,16 @@
     <string name="staff_fail_empty">No speech was recognised.</string>
     <string name="staff_fail_network">Could not reach the speech service. Check the connection and try again.</string>
 
+    <!-- Word chips (M4) -->
+    <string name="words_title">Word chips</string>
+    <string name="words_make_sentence">Make sentence</string>
+    <string name="words_composing">Making a sentence…</string>
+    <string name="words_confirm_hint">Nothing is spoken until you confirm.</string>
+    <string name="words_speak">Speak it</string>
+    <string name="words_discard">Discard</string>
+    <string name="words_speaking">Speaking…</string>
+    <string name="words_failed">Could not make a sentence. Try again.</string>
+
     <!-- Quick Cards screen -->
     <string name="categories_label">Categories</string>
     <string name="category_hospital">Hospital</string>

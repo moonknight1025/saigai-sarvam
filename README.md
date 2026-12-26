@@ -73,11 +73,12 @@ Work added after the baseline tag. Each entry is committed only once it builds a
 
 | Change | State |
 | --- | --- |
-| **M3 — staff speech** | hold-to-speak (hard 30 s cap) → `saaras:v4` transcript → `sarvam-105b-conversations` rewrite; original always shown; rewrite discarded if any number changed (`ReplySimplifier.preservesNumbers`); mic recording indicator; `RECORD_AUDIO` declared and asserted by `check_m1.py` | built, not device-tested |
-| **M2 — bundled Bulbul voices** | 20 cards × 2 languages synthesized once with `bulbul:v4-flash` (`nila_ta_customer`, `ishita_en_customer`) and shipped as `assets/audio/*.mp3` (939 KB, stored uncompressed); `PhraseSpeaker` prefers bundled clips and keeps device TTS only as a fallback; `INTERNET` added to the manifest and `check_m1.py` inverted to assert it; see [`docs/decisions/DESIGN_NOTE_v1.1.md`](docs/decisions/DESIGN_NOTE_v1.1.md) | built, not device-tested |
+| **M1 — serverless proxy** (`proxy/`, Cloudflare Worker): holds the Sarvam key, `/v1/tts`, `/v1/stt`, `/v1/chat`, rate limit + size limits + daily cap. 17 mocked tests pass; **deployed and verified live** at <https://saigai-proxy.saigai-hack.workers.dev> — see [`proxy/README.md`](proxy/README.md) | done |
+| **M2 — bundled Bulbul voices** | 20 cards × 2 languages synthesized once with `bulbul:v4-flash` (`nila_ta_customer`, `ishita_en_customer`) and shipped as `assets/audio/*.mp3` (939 KB, stored uncompressed); `PhraseSpeaker` prefers bundled clips and keeps device TTS only as a fallback; `INTERNET` added to the manifest and `check_m1.py` inverted to assert it; see [`docs/decisions/DESIGN_NOTE_v1.1.md`](docs/decisions/DESIGN_NOTE_v1.1.md) | done, **verified on device** |
+| **M3 — staff speech** | hold-to-speak (hard 30 s cap) → `saaras:v4` transcript → `sarvam-105b-conversations` rewrite; original always shown; rewrite discarded if any number changed (`ReplySimplifier.preservesNumbers`); mic recording indicator; `RECORD_AUDIO` declared and asserted by `check_m1.py` | built; proxy path verified live, **UI not yet exercised with real speech** |
+| **M4 — words to sentence** | 12 neutral word chips (`res/raw/words.json`) → `sarvam-105b-conversations` returns one short sentence → **user must press "Speak it"** before `bulbul:v4-flash` is called; generated MP3 played from memory via `ByteArrayMediaDataSource` (no temp file) | built, **verified on device (SM-G781B)** |
 | Toolchain portability: `build-debug.sh` / `.bat` no longer hardcode one machine's JDK path; both honour `SAIGAI_JDK` | done |
 | README split into inherited vs hackathon work; measured lint/APK figures replacing estimates | done |
-| **M1 — serverless proxy** (`proxy/`, Cloudflare Worker): holds the Sarvam key, `/v1/tts`, `/v1/stt`, `/v1/chat`, rate limit + size limits + daily cap. 17 mocked tests pass; **deployed and verified live** at <https://saigai-proxy.saigai-hack.workers.dev> — see [`proxy/README.md`](proxy/README.md) | done |
 
 *(This table grows as milestones land. Nothing is listed here that has not been built and run.)*
 

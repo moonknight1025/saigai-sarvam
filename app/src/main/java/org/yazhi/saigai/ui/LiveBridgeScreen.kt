@@ -140,6 +140,8 @@ fun LiveBridgeScreen(
         )
 
         StaffSpeechPanel(languageMode = languageMode)
+
+        WordChipsPanel(languageMode = languageMode)
     }
 }
 

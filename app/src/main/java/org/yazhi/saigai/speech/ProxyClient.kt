@@ -83,6 +83,33 @@ class ProxyClient(private val baseUrl: String) {
         }
     }
 
+    /** Bulbul MP3 for a sentence the user has confirmed (M4). */
+    fun synthesize(text: String, languageCode: String, speaker: String): ByteArray {
+        val payload = JSONObject().apply {
+            put("text", text)
+            put("language_code", languageCode)
+            put("speaker", speaker)
+        }.toString()
+
+        val connection = open("/v1/tts")
+        try {
+            connection.setRequestProperty("content-type", "application/json")
+            connection.doOutput = true
+            connection.outputStream.use { out ->
+                out.write(payload.toByteArray(Charsets.UTF_8))
+                out.flush()
+            }
+            val code = connection.responseCode
+            if (code !in 200..299) {
+                readBody(connection) // throws with the mapped reason
+                throw ProxyException(ProxyException.Kind.BAD_RESPONSE, "http_$code")
+            }
+            return connection.inputStream.use { it.readBytes() }
+        } finally {
+            connection.disconnect()
+        }
+    }
+
     private fun open(path: String): HttpURLConnection =
         (URL("${baseUrl.trimEnd('/')}$path").openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"

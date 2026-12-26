@@ -1,0 +1,152 @@
+package org.yazhi.saigai.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.yazhi.saigai.R
+import org.yazhi.saigai.model.LanguageMode
+import org.yazhi.saigai.model.WordCatalog
+import org.yazhi.saigai.speech.Failure
+import org.yazhi.saigai.speech.WordSentenceClient
+import org.yazhi.saigai.speech.WordState
+
+/**
+ * Word chips → sentence (M4).
+ *
+ * Tapping chips selects meanings. "Make sentence" asks 105B for one short sentence
+ * using only them. Nothing is spoken until the user presses "Speak it" — the brief
+ * requires an explicit confirmation between generation and speech.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun WordChipsPanel(languageMode: LanguageMode) {
+    val context = LocalContext.current
+    val words = remember { WordCatalog.load(context) }
+    val client = remember { WordSentenceClient() }
+    var selected by remember { mutableStateOf(setOf<String>()) }
+
+    DisposableEffect(client) {
+        onDispose { client.dispose() }
+    }
+
+    val languageCode = if (languageMode == LanguageMode.ENGLISH) "en-IN" else "ta-IN"
+    val state = client.state
+    val chips = selected.mapNotNull { id -> words.firstOrNull { it.id == id } }
+
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.words_title),
+                style = MaterialTheme.typography.titleLarge,
+            )
+
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                words.forEach { word ->
+                    FilterChip(
+                        selected = word.id in selected,
+                        onClick = {
+                            selected = if (word.id in selected) {
+                                selected - word.id
+                            } else {
+                                selected + word.id
+                            }
+                        },
+                        label = { Text(word.label(languageMode)) },
+                    )
+                }
+            }
+
+            Button(
+                onClick = {
+                    client.compose(chips.map { it.en }, languageCode)
+                },
+                enabled = chips.isNotEmpty() && state !is WordState.Composing,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = stringResource(
+                        if (state is WordState.Composing) {
+                            R.string.words_composing
+                        } else {
+                            R.string.words_make_sentence
+                        }
+                    )
+                )
+            }
+
+            when (state) {
+                is WordState.Ready -> {
+                    Text(
+                        text = state.sentence,
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = stringResource(R.string.words_confirm_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Button(
+                            onClick = { client.confirmAndSpeak(languageCode) },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(stringResource(R.string.words_speak))
+                        }
+                        OutlinedButton(
+                            onClick = { client.discard() },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(stringResource(R.string.words_discard))
+                        }
+                    }
+                }
+                is WordState.Speaking -> Text(
+                    text = stringResource(R.string.words_speaking),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                is WordState.Failed -> Text(
+                    text = stringResource(
+                        when (state.kind) {
+                            Failure.OFFLINE, Failure.REFUSED, Failure.SERVER -> R.string.staff_fail_network
+                            else -> R.string.words_failed
+                        }
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                WordState.Idle, WordState.Composing -> Unit
+            }
+        }
+    }
+}

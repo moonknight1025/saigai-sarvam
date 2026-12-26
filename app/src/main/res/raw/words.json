@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "review_status": "pending-native-tamil-review",
+  "review_note": "Word chips are provisional translation, not reviewed by a native Tamil or ISL contributor (M0).",
+  "words": [
+    { "id": "PAIN", "ta": "வலி", "en": "pain" },
+    { "id": "HEAD", "ta": "தலை", "en": "head" },
+    { "id": "STOMACH", "ta": "வயிறு", "en": "stomach" },
+    { "id": "FEVER", "ta": "காய்ச்சல்", "en": "fever" },
+    { "id": "MEDICINE", "ta": "மருந்து", "en": "medicine" },
+    { "id": "DOCTOR", "ta": "மருத்துவர்", "en": "doctor" },
+    { "id": "MONEY", "ta": "பணம்", "en": "money" },
+    { "id": "ATM", "ta": "ஏடிஎம்", "en": "ATM" },
+    { "id": "HELP", "ta": "உதவி", "en": "help" },
+    { "id": "WATER", "ta": "தண்ணீர்", "en": "water" },
+    { "id": "TOILET", "ta": "கழிவறை", "en": "toilet" },
+    { "id": "THANK_YOU", "ta": "நன்றி", "en": "thank you" }
+  ]
+}
