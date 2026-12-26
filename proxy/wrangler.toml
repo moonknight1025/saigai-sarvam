@@ -1,0 +1,21 @@
+# Saigai proxy — Cloudflare Worker.
+#
+# The Sarvam API key lives ONLY here, as an encrypted Worker secret
+# (`wrangler secret put SARVAM_API_KEY`). The Android app never holds it.
+
+name = "saigai-proxy"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# KV stores the per-client minute counter and the global daily cap.
+# Create it once, then paste the ids printed by:
+#   npx wrangler kv namespace create USAGE
+#   npx wrangler kv namespace create USAGE --preview
+# Local `wrangler dev` simulates KV, so the placeholder ids are fine for dev.
+[[kv_namespaces]]
+binding = "USAGE"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+preview_id = "REPLACE_WITH_KV_PREVIEW_ID"
+
+[observability]
+enabled = true

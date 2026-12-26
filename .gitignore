@@ -33,3 +33,7 @@ __pycache__/
 .env
 .env.*
 .dev.vars
+
+# Cloudflare Worker dev artifacts
+proxy/node_modules/
+proxy/.wrangler/

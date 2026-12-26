@@ -75,6 +75,7 @@ Work added after the baseline tag. Each entry is committed only once it builds a
 | --- | --- |
 | Toolchain portability: `build-debug.sh` / `.bat` no longer hardcode one machine's JDK path; both honour `SAIGAI_JDK` | done |
 | README split into inherited vs hackathon work; measured lint/APK figures replacing estimates | done |
+| **M1 — serverless proxy** (`proxy/`, Cloudflare Worker): holds the Sarvam key, `/v1/tts`, `/v1/stt`, `/v1/chat`, rate limit + size limits + daily cap. 17 mocked tests pass; runs under `wrangler dev`. **Not deployed** — see [`proxy/README.md`](proxy/README.md) | built, deploy pending |
 
 *(This table grows as milestones land. Nothing is listed here that has not been built and run.)*
 
@@ -104,6 +105,7 @@ which pin JDK 17 for the build only. See [`docs/guides/BUILD_AND_RUN.md`](docs/g
 
 ```text
 app/src/main/          Android app (Kotlin, Jetpack Compose, Material 3)
+proxy/                 Cloudflare Worker that holds the Sarvam key (see proxy/README.md)
 scripts/check_m1.py    Static M1 checks
 docs/decisions/        Frozen contracts (design doc v1.0)
 docs/guides/           How-to docs (build, device checks)

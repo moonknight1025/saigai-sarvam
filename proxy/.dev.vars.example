@@ -1,0 +1,7 @@
+// Local development only. Copy to `.dev.vars` (git-ignored) and fill in.
+// `wrangler dev` reads this file; it is never deployed.
+SARVAM_API_KEY=
+
+# Optional. If set, clients must send `x-app-token: <value>`.
+# This ships inside the APK, so it is a speed bump, not a secret.
+# APP_TOKEN=
