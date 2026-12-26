@@ -73,6 +73,7 @@ Work added after the baseline tag. Each entry is committed only once it builds a
 
 | Change | State |
 | --- | --- |
+| **M3 — staff speech** | hold-to-speak (hard 30 s cap) → `saaras:v4` transcript → `sarvam-105b-conversations` rewrite; original always shown; rewrite discarded if any number changed (`ReplySimplifier.preservesNumbers`); mic recording indicator; `RECORD_AUDIO` declared and asserted by `check_m1.py` | built, not device-tested |
 | **M2 — bundled Bulbul voices** | 20 cards × 2 languages synthesized once with `bulbul:v4-flash` (`nila_ta_customer`, `ishita_en_customer`) and shipped as `assets/audio/*.mp3` (939 KB, stored uncompressed); `PhraseSpeaker` prefers bundled clips and keeps device TTS only as a fallback; `INTERNET` added to the manifest and `check_m1.py` inverted to assert it; see [`docs/decisions/DESIGN_NOTE_v1.1.md`](docs/decisions/DESIGN_NOTE_v1.1.md) | built, not device-tested |
 | Toolchain portability: `build-debug.sh` / `.bat` no longer hardcode one machine's JDK path; both honour `SAIGAI_JDK` | done |
 | README split into inherited vs hackathon work; measured lint/APK figures replacing estimates | done |

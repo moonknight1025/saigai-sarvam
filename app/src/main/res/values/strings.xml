@@ -37,7 +37,24 @@
     <string name="hand_classifier_pending">ISL phrase recognition needs the trained model (M2). Use Quick Cards for now.</string>
     <string name="replay">Replay</string>
     <string name="hold_to_speak">Hold to Speak</string>
-    <string name="mic_disabled_note">Speech-to-text arrives in M3.</string>
+
+    <!-- Staff speech (M3) -->
+    <string name="staff_speech_title">Staff speech</string>
+    <string name="staff_audio_notice">Only the staff member\'s speech is sent to Sarvam through our proxy. Audio is never stored, and camera frames stay on this device.</string>
+    <string name="mic_rationale">The microphone is needed to hear the staff member.</string>
+    <string name="mic_denied">Microphone permission is off.</string>
+    <string name="mic_allow">Allow microphone</string>
+    <string name="staff_listening">Recording… %1$d s / 30</string>
+    <string name="staff_recording_indicator">Microphone is recording</string>
+    <string name="staff_transcribing">Transcribing…</string>
+    <string name="staff_original">Original</string>
+    <string name="staff_simplified">Simplified</string>
+    <string name="staff_simplify_skipped">Could not simplify, so the original is shown unchanged.</string>
+    <string name="staff_simplify_numbers">The rewrite changed a number, so the original is shown.</string>
+    <string name="staff_fail_mic">The microphone is unavailable.</string>
+    <string name="staff_fail_nothing">Nothing was recorded.</string>
+    <string name="staff_fail_empty">No speech was recognised.</string>
+    <string name="staff_fail_network">Could not reach the speech service. Check the connection and try again.</string>
 
     <!-- Quick Cards screen -->
     <string name="categories_label">Categories</string>

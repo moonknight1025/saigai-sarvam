@@ -34,8 +34,9 @@ So the claim changes, in writing, here.
 | Quick Card speech | **no** | bundled `assets/audio/*.mp3`, generated once offline |
 | Analytics / telemetry | **none** | no analytics SDK is present |
 
-Audio is streamed to the proxy and not stored: neither the app nor the Worker keeps a
-recording. The Worker forwards to Sarvam and returns the transcript.
+Audio is buffered in memory by `WavRecorder` and never written to a file: the mic
+indicator is visible while recording, and the bytes are dropped after transcription.
+`RECORD_AUDIO` is declared in the manifest and asserted by `scripts/check_m1.py`.
 
 ## Key custody
 
@@ -76,3 +77,13 @@ still open); treat the catalog as provisional translation.
 - No physical device was attached, so none of the above is device-tested yet.
 - Simplification fidelity has not been evaluated against a held-out set.
 - The proxy caps are KV-based and therefore approximate under concurrency.
+
+## Known limitation: the number guard is not a meaning guard
+
+`ReplySimplifier.preservesNumbers` compares numeric tokens only. It catches a
+changed, dropped or invented number — a live test changed "500 மில்லிகிராம்" faithfully
+and passed. It cannot catch a *semantic* addition: in the same live test the model
+also emitted "பரிசோதனை முடிந்தது" ("the examination is finished"), which the source
+("after the examination") only implies. That is why the original transcript is shown
+above the rewrite at all times, and why the app is explicitly not a medical tool.
+Strict name and dose-unit checking is future work, not a solved problem.

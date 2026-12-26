@@ -6,6 +6,13 @@
     <uses-permission android:name="android.permission.CAMERA" />
 
     <!--
+      M3 staff speech. The mic is used only while the "hold to speak" button is
+      held, to a hard 30-second cap (Sarvam's REST STT limit). Audio is buffered in
+      memory, sent to the Saigai proxy, and never written to a file or kept.
+    -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!--
       Deliberately declared from M2 onward (design note v1.1).
 
       In v1.0 this app had no INTERNET permission at all and the offline claim was

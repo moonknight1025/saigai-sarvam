@@ -37,6 +37,17 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+
+    // Where the app finds the Saigai proxy. Not a secret: the key lives in the
+    // Worker. Override per build with -PsaigaiProxyUrl=https://...
+    defaultConfig {
+        buildConfigField(
+            "String",
+            "PROXY_BASE_URL",
+            "\"${project.findProperty("saigaiProxyUrl") ?: "https://saigai-proxy.saigai-hack.workers.dev"}\"",
+        )
     }
 
     // Bundled Quick Card audio (assets/audio/*.mp3, generated once by
@@ -66,6 +77,10 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.activity:activity-compose:1.9.3")
 
+    // M3 staff speech needs suspend functions off the main thread. Declared
+    // explicitly rather than leaned on transitively through Compose.
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+
     // M2 camera pipeline (design doc B1 §4/§11): CameraX preview with a lifecycle
     // binding. Camera frames stay on device; nothing here opens a socket.
     implementation("androidx.camera:camera-core:1.4.1")
@@ -74,8 +89,11 @@ dependencies {
     implementation("androidx.camera:camera-view:1.4.1")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
 
-    // M2 hand-landmark stage (design doc B1 §4). CPU delegate, bundled .task asset,
-    // no network path: the manifest still declares no INTERNET permission.
+    // M2 hand-landmark stage (design doc B1 §4). CPU delegate, bundled .task asset.
+    // No camera data is sent anywhere: since v1.1 the app holds INTERNET, but only
+    // for staff speech through the proxy (see DESIGN_NOTE_v1.1.md). MediaPipe's
+    // Firebase datatransport therefore stays inert with ACCESS_NETWORK_STATE
+    // stripped, and nothing here opens a socket.
     // 0.10.28 is the first version whose AAR ships an x86_64 JNI library; 0.10.14
     // only had arm64-v8a / armeabi-v7a / x86, which crashes with
     // UnsatisfiedLinkError on x86_64 emulators and test devices.

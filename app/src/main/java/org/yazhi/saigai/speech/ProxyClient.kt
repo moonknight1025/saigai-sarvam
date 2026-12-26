@@ -1,0 +1,145 @@
+package org.yazhi.saigai.speech
+
+import java.io.InputStream
+import java.io.OutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** A refused or failed call to the Saigai proxy, with a reason the UI can name. */
+class ProxyException(val kind: Kind, message: String) : Exception(message) {
+    enum class Kind {
+        /** No route to the proxy at all: airplane mode, dead Wi-Fi, DNS failure. */
+        OFFLINE,
+
+        /** The proxy answered but refused: quota, bad input, disabled. */
+        REFUSED,
+
+        /** The proxy or Sarvam failed upstream. */
+        SERVER,
+
+        /** Reached something that did not speak our protocol. */
+        BAD_RESPONSE,
+    }
+}
+
+/**
+ * Minimal client for the Saigai proxy (M3).
+ *
+ * Uses HttpURLConnection and org.json — both already on the platform — so the app
+ * gains no third-party networking dependency. The app holds no Sarvam key; the
+ * proxy does, and this class only ever talks to [baseUrl].
+ */
+class ProxyClient(private val baseUrl: String) {
+
+    fun transcribe(wav: ByteArray, languageCode: String): String {
+        val boundary = "----saigai${System.nanoTime()}"
+        val connection = open("/v1/stt")
+        try {
+            connection.setRequestProperty(
+                "content-type",
+                "multipart/form-data; boundary=$boundary",
+            )
+            connection.doOutput = true
+            connection.outputStream.use { out ->
+                writeField(out, boundary, "language_code", languageCode)
+                writeFile(out, boundary, "file", "clip.wav", "audio/wav", wav)
+                out.write("--$boundary--\r\n".toByteArray(Charsets.US_ASCII))
+                out.flush()
+            }
+            val body = readBody(connection)
+            return JSONObject(body).optString("transcript", "")
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    fun simplify(text: String, systemPrompt: String): String {
+        val payload = JSONObject().apply {
+            put("model", "sarvam-105b-conversations")
+            put(
+                "messages",
+                JSONArray().apply {
+                    put(JSONObject().put("role", "system").put("content", systemPrompt))
+                    put(JSONObject().put("role", "user").put("content", text))
+                },
+            )
+            put("max_tokens", 200)
+        }.toString()
+
+        val connection = open("/v1/chat")
+        try {
+            connection.setRequestProperty("content-type", "application/json")
+            connection.doOutput = true
+            connection.outputStream.use { out ->
+                out.write(payload.toByteArray(Charsets.UTF_8))
+                out.flush()
+            }
+            val body = readBody(connection)
+            return JSONObject(body).optString("content", "")
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun open(path: String): HttpURLConnection =
+        (URL("${baseUrl.trimEnd('/')}$path").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = CONNECT_TIMEOUT_MS
+            readTimeout = READ_TIMEOUT_MS
+            setRequestProperty("accept", "application/json")
+        }
+
+    private fun readBody(connection: HttpURLConnection): String {
+        val code = connection.responseCode
+        val ok = code in 200..299
+        val stream: InputStream = if (ok) {
+            connection.inputStream
+        } else {
+            connection.errorStream ?: connection.inputStream
+        }
+        val text = stream.use { it.readBytes().toString(Charsets.UTF_8) }
+        if (ok) return text
+
+        val reason = runCatching { JSONObject(text).optString("error") }.getOrDefault("")
+        val kind = when {
+            code == HttpURLConnection.HTTP_UNAUTHORIZED ||
+                code == HttpURLConnection.HTTP_FORBIDDEN ||
+                code == 429 -> ProxyException.Kind.REFUSED
+            code >= 500 -> ProxyException.Kind.SERVER
+            else -> ProxyException.Kind.BAD_RESPONSE
+        }
+        throw ProxyException(kind, reason.ifBlank { "http_$code" })
+    }
+
+    private fun writeField(out: OutputStream, boundary: String, name: String, value: String) {
+        out.write("--$boundary\r\n".toByteArray(Charsets.US_ASCII))
+        out.write("Content-Disposition: form-data; name=\"$name\"\r\n\r\n".toByteArray(Charsets.US_ASCII))
+        out.write(value.toByteArray(Charsets.UTF_8))
+        out.write("\r\n".toByteArray(Charsets.US_ASCII))
+    }
+
+    private fun writeFile(
+        out: OutputStream,
+        boundary: String,
+        name: String,
+        filename: String,
+        contentType: String,
+        bytes: ByteArray,
+    ) {
+        out.write("--$boundary\r\n".toByteArray(Charsets.US_ASCII))
+        out.write(
+            "Content-Disposition: form-data; name=\"$name\"; filename=\"$filename\"\r\n"
+                .toByteArray(Charsets.US_ASCII),
+        )
+        out.write("Content-Type: $contentType\r\n\r\n".toByteArray(Charsets.US_ASCII))
+        out.write(bytes)
+        out.write("\r\n".toByteArray(Charsets.US_ASCII))
+    }
+
+    private companion object {
+        const val CONNECT_TIMEOUT_MS = 15_000
+        const val READ_TIMEOUT_MS = 60_000
+    }
+}

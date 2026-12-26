@@ -37,7 +37,24 @@
     <string name="hand_classifier_pending">சைகை மொழிச் சொல் அறிதலுக்குப் பயிற்சி பெற்ற மாதிரி தேவை (M2). இப்போது விரைவு அட்டைகளைப் பயன்படுத்துங்கள்.</string>
     <string name="replay">மீண்டும் கேட்க</string>
     <string name="hold_to_speak">பேச அழுத்திப் பிடி</string>
-    <string name="mic_disabled_note">பேச்சிலிருந்து எழுத்து M3-ல் வரும்.</string>
+
+    <!-- Staff speech (M3) -->
+    <string name="staff_speech_title">பணியாளர் பேச்சு</string>
+    <string name="staff_audio_notice">பணியாளரின் பேச்சு மட்டுமே எங்கள் proxy வழியாக Sarvam-க்கு அனுப்பப்படும். ஒலி சேமிக்கப்படாது; கேமரா படங்கள் இந்தச் சாதனத்திலேயே இருக்கும்.</string>
+    <string name="mic_rationale">பணியாளரின் பேச்சைக் கேட்க மைக்ரோஃபோன் தேவை.</string>
+    <string name="mic_denied">மைக்ரோஃபோன் அனுமதி இல்லை.</string>
+    <string name="mic_allow">மைக்ரோஃபோனை அனுமதி</string>
+    <string name="staff_listening">பதிவு செய்கிறது… %1$d வி / 30</string>
+    <string name="staff_recording_indicator">மைக்ரோஃபோன் பதிவு செய்கிறது</string>
+    <string name="staff_transcribing">எழுத்தாக்குகிறது…</string>
+    <string name="staff_original">அசல் பேச்சு</string>
+    <string name="staff_simplified">எளிய வடிவம்</string>
+    <string name="staff_simplify_skipped">எளிமைப்படுத்த முடியவில்லை; அசல் உரை அப்படியே காட்டப்படுகிறது.</string>
+    <string name="staff_simplify_numbers">எண் மாறியதால் அசல் உரை காட்டப்படுகிறது.</string>
+    <string name="staff_fail_mic">மைக்ரோஃபோன் கிடைக்கவில்லை.</string>
+    <string name="staff_fail_nothing">எதுவும் பதிவாகவில்லை.</string>
+    <string name="staff_fail_empty">பேச்சு அடையாளம் காணப்படவில்லை.</string>
+    <string name="staff_fail_network">பேச்சுச் சேவையை அணுக முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள்.</string>
 
     <!-- Quick Cards screen -->
     <string name="categories_label">வகைகள்</string>

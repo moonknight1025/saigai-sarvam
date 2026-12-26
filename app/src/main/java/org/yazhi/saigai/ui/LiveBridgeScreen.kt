@@ -138,6 +138,8 @@ fun LiveBridgeScreen(
             canReplay = caption != null,
             onReplay = onReplay,
         )
+
+        StaffSpeechPanel(languageMode = languageMode)
     }
 }
 
@@ -464,32 +466,7 @@ private fun OutputActions(
                 style = MaterialTheme.typography.labelLarge,
             )
         }
-        Button(
-            onClick = {},
-            enabled = false,
-            modifier = Modifier.weight(1f),
-            colors = ButtonDefaults.buttonColors(
-                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
-        ) {
-            Text(
-                text = stringResource(R.string.hold_to_speak),
-                style = MaterialTheme.typography.labelLarge,
-                textAlign = TextAlign.Center,
-            )
-        }
     }
-    Text(
-        text = stringResource(R.string.mic_disabled_note),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(vertical = 4.dp),
-        textAlign = TextAlign.Center,
-    )
 }
 
 private fun hasCameraPermission(context: Context): Boolean =

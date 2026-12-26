@@ -1,0 +1,42 @@
+package org.yazhi.saigai.speech
+
+/**
+ * Prompt and safety guard for the "simplify the staff reply" step (M3).
+ *
+ * Design note v1.1 requires that numbers, doses and amounts are never altered by
+ * the rewrite. A language model cannot be trusted to honour that just because the
+ * prompt asks, so the output is checked against the transcript and thrown away if
+ * any numeric token changed. The caller then shows the original instead.
+ */
+object ReplySimplifier {
+
+    private val NUMERIC = Regex("""\d+(?:[.,]\d+)?""")
+    private val WHITESPACE = Regex("""\s+""")
+
+    fun numericTokens(text: String): List<String> =
+        NUMERIC.findAll(text).map { it.value }.toList()
+
+    /**
+     * True when [simplified] keeps every number from [transcript] and invents none.
+     *
+     * Deliberately strict equality rather than "contains": dropping a number is as
+     * dangerous as changing one, and an extra number is worse still. When the guard
+     * trips, the caller falls back to the untouched transcript.
+     */
+    fun preservesNumbers(transcript: String, simplified: String): Boolean =
+        numericTokens(transcript).toSet() == numericTokens(simplified).toSet()
+
+    /** Collapses newlines and repeated whitespace so a rewrite stays one line. */
+    fun normalise(text: String): String = text.replace(WHITESPACE, " ").trim()
+
+    fun systemPrompt(languageName: String): String = """
+        You rewrite ONE sentence of hospital or bank counter speech into short, simple $languageName for a Deaf reader.
+
+        Rules:
+        1. Reply with the rewritten sentence only. No explanation, no quotes, no preamble.
+        2. Copy every number, dose, amount, date, time and proper name EXACTLY. Never round, convert, translate or reformat them.
+        3. Do not add advice, diagnosis, causes or facts that are not already in the input.
+        4. Use short sentences and everyday words.
+        5. Keep the result under 25 words.
+    """.trimIndent()
+}

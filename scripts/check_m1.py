@@ -7,8 +7,9 @@ can be verified without a device:
   * the phrase catalog is well formed, unique, bilingual, and covers all four categories
   * every UI string exists in both values/ and values-ta/ with the same keys
   * every R.string.<name> used from Kotlin is defined
-  * the manifest declares CAMERA and INTERNET, and strips ACCESS_NETWORK_STATE
-    (v1.1: INTERNET is used only for the Saigai proxy, never for camera data)
+  * the manifest declares CAMERA, INTERNET and RECORD_AUDIO, and strips
+    ACCESS_NETWORK_STATE (v1.1: INTERNET is used only for the Saigai proxy, never
+    for camera data)
   * resources and the manifest are well-formed XML
 
 They do NOT prove the app builds, that Tamil glyphs shape correctly on a device, or
@@ -42,15 +43,16 @@ TOOLS_NS = "{http://schemas.android.com/tools}"
 BANNED_PERMISSIONS = {
     "android.permission.ACCESS_NETWORK_STATE": "only direct ConnectivityManager use needs it; nothing may probe the network",
     "com.google.android.gms.permission.AD_ID": "no advertising ID, ever",
-    "android.permission.RECORD_AUDIO": "belongs to M3; no STT code exists yet",
 }
 
 # v1.1: INTERNET moved from banned to required when the proxy landed (M2).
 # It is asserted present rather than ignored so a future removal is a deliberate
 # edit with a design-note change, not an accident.
+# M3: RECORD_AUDIO moved here for the same reason, when staff speech landed.
 REQUIRED_PERMISSIONS = {
     "android.permission.CAMERA": "sign capture (M6) and the Live Bridge screen",
     "android.permission.INTERNET": "staff speech and replies go through the Saigai proxy",
+    "android.permission.RECORD_AUDIO": "M3 hold-to-speak transcribes staff speech",
 }
 
 CATEGORIES = {"hospital", "bank", "emergency", "general"}
@@ -172,10 +174,6 @@ def check_manifest() -> None:
     check(
         "com.google.android.gms.permission.AD_ID" not in permissions,
         "manifest must not declare the advertising ID permission",
-    )
-    check(
-        "android.permission.RECORD_AUDIO" not in permissions,
-        "RECORD_AUDIO belongs to M3; adding it before the STT code exists misstates capability",
     )
     check(
         'android:required="false"' in text and "camera.any" in text,
