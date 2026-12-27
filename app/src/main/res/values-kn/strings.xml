@@ -62,4 +62,16 @@
     <string name="tts_unavailable">ಈ ಫೋನ್‌ನಲ್ಲಿ ಮಾತು ಲಭ್ಯವಿಲ್ಲ.</string>
     <string name="tts_ready">ಮಾತು ಸಿದ್ಧವಾಗಿದೆ.</string>
     <string name="tts_initialising">ಮಾತು ಸಿದ್ಧವಾಗುತ್ತಿದೆ…</string>
+
+    <!-- Sign recognition (M6) -->
+    <string name="sign_record_title">ಸಂಕೇತ ಮಾದರಿಗಳನ್ನು ರೆಕಾರ್ಡ್ ಮಾಡಿ</string>
+    <string name="sign_record_hint">ಸಂಕೇತವನ್ನು ಸ್ಥಿರವಾಗಿ ಹಿಡಿದು, ಕ್ಯಾಪ್ಚರ್ ಒತ್ತಿ. ಪ್ರತಿ ಸಂಕೇತಕ್ಕೆ ಸುಮಾರು 10 ಮಾದರಿಗಳು.</string>
+    <string name="sign_samples">ಈ ಸಂಕೇತದ ಮಾದರಿಗಳು: %1$d</string>
+    <string name="sign_no_hand">ಕೈ ಕಾಣುತ್ತಿಲ್ಲ — ಮೊದಲು ಕೈಯನ್ನು ಕ್ಯಾಮರಾಗೆ ತೋರಿಸಿ.</string>
+    <string name="sign_capture">ಮಾದರಿ ಕ್ಯಾಪ್ಚರ್ ಮಾಡಿ</string>
+    <string name="sign_clear">ರೆಕಾರ್ಡಿಂಗ್ ಅಳಿಸಿ</string>
+    <string name="sign_saved">ಈ ಅವಧಿಯಲ್ಲಿ ಸೆರೆಹಿಡಿದವು: %1$d</string>
+    <string name="sign_done">ಮುಗಿಯಿತು</string>
+    <string name="sign_recognised">ಸಂಕೇತ: %1$s</string>
+    <string name="sign_train_needed">ಇನ್ನೂ ಸಂಕೇತ ಮಾದರಿಗಳಿಲ್ಲ. ಸಂಕೇತ ಗುರುತಿಸಲು ಕೆಲವನ್ನು ರೆಕಾರ್ಡ್ ಮಾಡಿ.</string>
 </resources>

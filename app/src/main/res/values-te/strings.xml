@@ -62,4 +62,16 @@
     <string name="tts_unavailable">ఈ ఫోన్‌లో మాట అందుబాటులో లేదు.</string>
     <string name="tts_ready">మాట సిద్ధంగా ఉంది.</string>
     <string name="tts_initialising">మాట సిద్ధమవుతోంది…</string>
+
+    <!-- Sign recognition (M6) -->
+    <string name="sign_record_title">సంజ్ఞ నమూనాలు రికార్డ్ చేయండి</string>
+    <string name="sign_record_hint">సంజ్ఞను స్థిరంగా పట్టుకుని, క్యాప్చర్ నొక్కండి. ప్రతి సంజ్ఞకు సుమారు 10 నమూనాలు.</string>
+    <string name="sign_samples">ఈ సంజ్ఞ నమూనాలు: %1$d</string>
+    <string name="sign_no_hand">చేయి కనిపించలేదు — మొదట చేయిని కెమెరాకు చూపండి.</string>
+    <string name="sign_capture">నమూనా క్యాప్చర్ చేయండి</string>
+    <string name="sign_clear">రికార్డింగ్‌లు తొలగించండి</string>
+    <string name="sign_saved">ఈ సెషన్‌లో క్యాప్చర్ చేసినవి: %1$d</string>
+    <string name="sign_done">పూర్తయింది</string>
+    <string name="sign_recognised">సంజ్ఞ: %1$s</string>
+    <string name="sign_train_needed">ఇంకా సంజ్ఞ నమూనాలు లేవు. సంజ్ఞలు గుర్తించడానికి కొన్ని రికార్డ్ చేయండి.</string>
 </resources>

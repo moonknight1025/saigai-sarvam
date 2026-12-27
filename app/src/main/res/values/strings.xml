@@ -77,4 +77,16 @@
     <string name="tts_initialising">Preparing speech output…</string>
     <string name="tab_words">Words</string>
     <string name="translation_unreviewed">Translation not checked by a native speaker</string>
+
+    <!-- Sign recognition (M6) -->
+    <string name="sign_record_title">Record sign samples</string>
+    <string name="sign_record_hint">Hold the sign steady, then tap Capture. ~10 samples per sign.</string>
+    <string name="sign_samples">Samples for this sign: %1$d</string>
+    <string name="sign_no_hand">No hand detected — show your hand to the camera first.</string>
+    <string name="sign_capture">Capture sample</string>
+    <string name="sign_clear">Clear recordings</string>
+    <string name="sign_saved">Captured this session: %1$d</string>
+    <string name="sign_done">Done</string>
+    <string name="sign_recognised">Sign: %1$s</string>
+    <string name="sign_train_needed">No sign samples yet. Record some to recognise signs.</string>
 </resources>

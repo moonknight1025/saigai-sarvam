@@ -148,6 +148,9 @@ fun SaigaiApp() {
                         pack = pack,
                         speakerStatus = speaker.status,
                         onReplay = { spoken?.let { speak(it) } },
+                        onRecognisedSign = { id ->
+                            PhraseCatalog.byId(phrases, id)?.let { phrase -> speak(phrase) }
+                        },
                     )
                     AppTab.CARDS -> QuickCardsScreen(
                         phrases = phrases,

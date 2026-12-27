@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -38,6 +39,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,6 +51,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import android.os.SystemClock
+import org.yazhi.saigai.sign.SignClassifier
+import org.yazhi.saigai.sign.SignRecognizer
+import org.yazhi.saigai.sign.SignStore
 import androidx.core.content.ContextCompat
 import kotlin.math.roundToInt
 import org.yazhi.saigai.R
@@ -69,6 +77,7 @@ fun LiveBridgeScreen(
     pack: LanguagePack,
     speakerStatus: SpeakerStatus,
     onReplay: () -> Unit,
+    onRecognisedSign: (String) -> Unit,
 ) {
     val context = LocalContext.current
     var cameraGranted by remember { mutableStateOf(hasCameraPermission(context)) }
@@ -77,6 +86,32 @@ fun LiveBridgeScreen(
     var cameraStatus by remember { mutableStateOf(CameraStatus.STARTING) }
 
     val handTracker = remember { HandTracker(context) }
+
+    // M6: recognition runs on the same per-frame landmarks the skeleton draws.
+    // Sign labels are phrase ids, so a recognised sign reuses the caption surface
+    // and the bundled audio that already exist for that phrase.
+    val signStore = remember { SignStore(context) }
+    var sampleVersion by remember { mutableStateOf(0) }
+    val signRecognizer = remember(sampleVersion) {
+        SignRecognizer(SignClassifier(signStore.load()))
+    }
+    var showRecorder by remember { mutableStateOf(false) }
+    var recognised by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(signRecognizer, cameraGranted) {
+        if (!cameraGranted) return@LaunchedEffect
+        snapshotFlow { handTracker.hands.firstOrNull()?.points }
+            .collect { points ->
+                val label = signRecognizer.onFeatures(
+                    points?.toSignFeatures(),
+                    SystemClock.elapsedRealtime(),
+                )
+                if (label != null) {
+                    recognised = label
+                    onRecognisedSign(label)
+                }
+            }
+    }
     // Only run inference while the camera is actually granted and bound: starting
     // MediaPipe with no frame source would show "no hand in frame" for a camera
     // that is simply switched off.
@@ -128,6 +163,26 @@ fun LiveBridgeScreen(
             cameraGranted = cameraGranted,
             speakerStatus = speakerStatus,
         )
+
+        SignRecognitionRow(
+            recognised = recognised,
+            sampleCount = signRecognizer.counts().values.sum(),
+            pack = pack,
+            canRecord = cameraGranted,
+            onRecord = { showRecorder = true },
+        )
+
+        if (showRecorder) {
+            SignRecorderDialog(
+                tracker = handTracker,
+                store = signStore,
+                signIds = SIGN_PHRASE_IDS,
+                labels = { id -> SIGN_LABELS[id] ?: id },
+                languageCode = pack.code,
+                onSamplesChanged = { sampleVersion += 1 },
+                onDismiss = { showRecorder = false },
+            )
+        }
 
         CaptionSurface(
             caption = caption,
@@ -279,6 +334,79 @@ private fun LivePreviewPanel(
  * Design doc §10 open question: budget Android devices often ship without a Tamil
  * offline voice. Say so on screen instead of failing silently into English-only audio.
  */
+/** The eight static signs this prototype ships; ids are phrase ids (M6). */
+private val SIGN_PHRASE_IDS = listOf(
+    "have-pain-here",
+    "have-fever",
+    "need-medicine",
+    "need-doctor",
+    "withdraw-money",
+    "where-atm",
+    "help-urgently",
+    "thank-you",
+)
+
+private val SIGN_LABELS = mapOf(
+    "have-pain-here" to "PAIN",
+    "have-fever" to "FEVER",
+    "need-medicine" to "MEDICINE",
+    "need-doctor" to "DOCTOR",
+    "withdraw-money" to "MONEY",
+    "where-atm" to "ATM",
+    "help-urgently" to "HELP",
+    "thank-you" to "THANK_YOU",
+)
+
+/**
+ * Recognition status plus the recorder entry point.
+ *
+ * States are named honestly: with no samples the row says so instead of showing an
+ * idle "listening" affordance that could never fire.
+ */
+@Composable
+private fun SignRecognitionRow(
+    recognised: String?,
+    sampleCount: Int,
+    pack: LanguagePack,
+    canRecord: Boolean,
+    onRecord: () -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        // Stacked, not space-between: the status sentence is long in every language
+        // and a shared row squeezed it into a tall, unreadable block.
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = if (sampleCount == 0) {
+                    stringResource(R.string.sign_train_needed)
+                } else {
+                    stringResource(
+                        R.string.sign_recognised,
+                        recognised?.let { SIGN_LABELS[it] ?: it } ?: "—",
+                    )
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedButton(
+                onClick = onRecord,
+                enabled = canRecord,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.sign_record_title))
+            }
+        }
+    }
+}
+
 /**
  * One compact strip for everything the camera proves: hand landmarks, the presence
  * score, and whether speech output is ready.

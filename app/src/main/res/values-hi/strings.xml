@@ -62,4 +62,16 @@
     <string name="tts_unavailable">इस फ़ोन में बोली आउटपुट उपलब्ध नहीं है।</string>
     <string name="tts_ready">बोली आउटपुट तैयार है।</string>
     <string name="tts_initialising">बोली आउटपुट तैयार हो रहा है…</string>
+
+    <!-- Sign recognition (M6) -->
+    <string name="sign_record_title">संकेत नमूने रिकॉर्ड करें</string>
+    <string name="sign_record_hint">संकेत को स्थिर रखें, फिर कैप्चर दबाएँ। हर संकेत के लगभग 10 नमूने।</string>
+    <string name="sign_samples">इस संकेत के नमूने: %1$d</string>
+    <string name="sign_no_hand">हाथ नहीं दिखा — पहले हाथ कैमरे के सामने रखें।</string>
+    <string name="sign_capture">नमूना कैप्चर करें</string>
+    <string name="sign_clear">रिकॉर्डिंग मिटाएँ</string>
+    <string name="sign_saved">इस सत्र में कैप्चर किए: %1$d</string>
+    <string name="sign_done">हो गया</string>
+    <string name="sign_recognised">संकेत: %1$s</string>
+    <string name="sign_train_needed">अभी कोई संकेत नमूना नहीं है। संकेत पहचानने के लिए कुछ रिकॉर्ड करें।</string>
 </resources>

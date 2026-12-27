@@ -77,4 +77,16 @@
     <string name="tts_initialising">பேச்சு வெளியீடு தயாராகிறது…</string>
     <string name="tab_words">சொற்கள்</string>
     <string name="translation_unreviewed">இந்த மொழிபெயர்ப்பை தாய்மொழி பேச்சாளர் சரிபார்க்கவில்லை</string>
+
+    <!-- Sign recognition (M6) -->
+    <string name="sign_record_title">சைகை மாதிரிகள் பதிவு</string>
+    <string name="sign_record_hint">சைகையை அசைக்காமல் பிடித்து, பதிவு செய் என்பதைத் தட்டுங்கள். ஒரு சைகைக்கு சுமார் 10 மாதிரிகள்.</string>
+    <string name="sign_samples">இந்தச் சைகைக்கான மாதிரிகள்: %1$d</string>
+    <string name="sign_no_hand">கை தெரியவில்லை — முதலில் கையைக் கேமராவுக்குக் காட்டுங்கள்.</string>
+    <string name="sign_capture">மாதிரி பதிவு செய்</string>
+    <string name="sign_clear">பதிவுகளை அழி</string>
+    <string name="sign_saved">இந்த அமர்வில் பதிவானவை: %1$d</string>
+    <string name="sign_done">முடிந்தது</string>
+    <string name="sign_recognised">சைகை: %1$s</string>
+    <string name="sign_train_needed">இன்னும் சைகை மாதிரிகள் இல்லை. சைகைகளை அறிய சிலவற்றைப் பதிவு செய்யுங்கள்.</string>
 </resources>
