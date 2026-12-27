@@ -5,6 +5,21 @@ Owner: Project Lead (Saigai)
 Verified: 2026-11-26 · M1 commit · `assembleDebug` and `lintDebug` succeed with JDK 17 / SDK 35 / Gradle 8.11.1 · not yet verified on a device
 Scope: What is implemented, what is not, and what blocks each milestone. The contract is [`docs/decisions/DESIGN_DOC_B1.md`](docs/decisions/DESIGN_DOC_B1.md).
 
+## Hackathon fork — device verification
+
+Run on the physical **SM-G781B (S20 FE, Android 13)** on 2026-12-27, not an emulator:
+
+- 0 crashes and 0 ANRs across tab switching, five-language switching, card taps and a
+  microphone turn. (An API 35 emulator ANR-ed repeatedly under software rendering; that
+  was environmental, confirmed by this run.)
+- Bundled card audio plays in Hindi via `MediaPlayer` (`dumpsys audio`, our uid) — the
+  per-pack audio is real, not just present in the APK.
+- Airplane mode: cards still speak; "Hold to Speak" fails with the localised
+  "could not reach the speech service" message instead of hanging.
+- Tamil, Hindi and Kannada render across tabs, cards, word chips and buttons.
+
+Not yet: M6 signs, M7 submission, and any native-speaker review of hi/kn/te.
+
 > **Milestone numbering, hackathon fork.** This file describes the *inherited*
 > plan (M0–M5: M2 = sign recognition, M3 = STT). The hackathon effort in
 > [`README.md`](README.md#built-during-the-hackathon) uses its own M1–M7 order
