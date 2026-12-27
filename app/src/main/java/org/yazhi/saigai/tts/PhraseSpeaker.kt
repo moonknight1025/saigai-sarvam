@@ -8,27 +8,28 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.util.Locale
-import org.yazhi.saigai.model.LanguageMode
+import org.yazhi.saigai.model.LanguagePack
 import org.yazhi.saigai.model.Phrase
 
 enum class SpeakerStatus {
     INITIALISING,
     READY,
-    TAMIL_VOICE_MISSING,
+
+    /** No bundled clip and no device voice for the selected pack. */
+    VOICE_MISSING,
     UNAVAILABLE,
 }
 
 /**
  * Speech output for Quick Cards.
  *
- * v1.0 spoke everything through Android's on-device TTS. M2 adds bundled
- * `bulbul:v4-flash` clips ([CardAudio]) and prefers them, so a device without a
- * Tamil voice pack still speaks Tamil. Device TTS remains the fallback for any
- * card whose clip is missing — that path is why [SpeakerStatus.TAMIL_VOICE_MISSING]
- * can still surface.
+ * Prefers the bundled `bulbul:v4-flash` clip for the selected pack (M2), so a card
+ * speaks with the radio off and without a downloaded device voice. Device TTS is the
+ * fallback for any card whose clip is missing, which is the only path that can still
+ * report [SpeakerStatus.VOICE_MISSING].
  *
- * "Both" plays Tamil then English, sequenced on playback completion rather than
- * by queueing two racing requests.
+ * Since M5 the language comes from the pack, not a three-way toggle: adding a
+ * language adds a pack, and this class needs no change.
  */
 class PhraseSpeaker(private val appContext: Context) {
 
@@ -38,11 +39,7 @@ class PhraseSpeaker(private val appContext: Context) {
     private var tts: TextToSpeech? = null
     private var media: MediaPlayer? = null
     private val queue = ArrayDeque<Utterance>()
-    private var tamilAvailable = false
     private var bundledAvailable = false
-
-    private val tamil = Locale("ta", "IN")
-    private val english = Locale("en", "IN")
 
     /** One thing to say: a bundled clip when available, otherwise device TTS. */
     private class Utterance(val assetPath: String?, val text: String, val locale: Locale)
@@ -68,7 +65,6 @@ class PhraseSpeaker(private val appContext: Context) {
             status = if (bundledAvailable) SpeakerStatus.READY else SpeakerStatus.UNAVAILABLE
             return
         }
-        tamilAvailable = engine.isLanguageAvailable(tamil) >= TextToSpeech.LANG_AVAILABLE
         engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) = Unit
 
@@ -81,41 +77,31 @@ class PhraseSpeaker(private val appContext: Context) {
                 playNext()
             }
         })
-        status = when {
-            bundledAvailable || tamilAvailable -> SpeakerStatus.READY
-            else -> SpeakerStatus.TAMIL_VOICE_MISSING
-        }
+        status = if (bundledAvailable) SpeakerStatus.READY else SpeakerStatus.VOICE_MISSING
     }
 
-    fun speak(phrase: Phrase, mode: LanguageMode) {
+    fun speak(phrase: Phrase, pack: LanguagePack) {
         queue.clear()
         releaseMedia()
         tts?.stop()
 
-        val tamilBundled = CardAudio.isBundled(appContext, phrase.id, CardAudio.TAMIL)
-        val englishBundled = CardAudio.isBundled(appContext, phrase.id, CardAudio.ENGLISH)
+        val locale = Locale.forLanguageTag(pack.code)
+        val bundled = CardAudio.isBundled(appContext, phrase.id, pack.id)
+        val engineHasVoice = tts?.isLanguageAvailable(locale)?.let {
+            it >= TextToSpeech.LANG_AVAILABLE
+        } ?: false
 
-        // Tamil is skipped only when neither a bundled clip nor a device voice can
-        // produce it; the UI already surfaces tts_tamil_missing in that case.
-        if (mode.showsTamil() && (tamilBundled || tamilAvailable)) {
+        // Prefer the bundled clip; fall back to a device voice; stay silent only when
+        // neither exists, which the UI reports rather than pretending to speak.
+        if (bundled || engineHasVoice) {
             queue.addLast(
                 Utterance(
-                    assetPath = if (tamilBundled) CardAudio.assetPath(phrase.id, CardAudio.TAMIL) else null,
-                    text = phrase.ta,
-                    locale = tamil,
+                    assetPath = if (bundled) CardAudio.assetPath(phrase.id, pack.id) else null,
+                    text = phrase.text(pack.id),
+                    locale = locale,
                 )
             )
         }
-        if (mode.showsEnglish() || queue.isEmpty()) {
-            queue.addLast(
-                Utterance(
-                    assetPath = if (englishBundled) CardAudio.assetPath(phrase.id, CardAudio.ENGLISH) else null,
-                    text = phrase.en,
-                    locale = english,
-                )
-            )
-        }
-
         playNext()
     }
 
@@ -123,7 +109,6 @@ class PhraseSpeaker(private val appContext: Context) {
         val next = queue.removeFirstOrNull() ?: return
         val assetPath = next.assetPath
         if (assetPath != null && playAsset(assetPath)) return
-        // No usable clip: speak it with the device engine instead of going silent.
         val engine = tts ?: return
         engine.language = next.locale
         engine.speak(next.text, TextToSpeech.QUEUE_FLUSH, null, UTTERANCE_ID)

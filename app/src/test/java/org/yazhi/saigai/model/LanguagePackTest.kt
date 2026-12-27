@@ -1,0 +1,83 @@
+package org.yazhi.saigai.model
+
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
+
+/**
+ * Tests the shipped language packs (app/src/main/res/raw/packs.json) and the parser.
+ *
+ * Two things matter here: every pack has a valid BCP-47 code and a speaker id, and
+ * the honesty flag is real — only a pack that a competent reader has actually checked
+ * may claim `reviewed = true`.
+ */
+class LanguagePackTest {
+
+    @Test
+    fun `shipped packs parse with unique ids`() {
+        val packs = LanguagePacks.parse(shippedPacks())
+
+        val ids = packs.map { it.id }
+        assertEquals("pack ids must be unique", ids.size, ids.toSet().size)
+        assertEquals("M5 ships five languages", 5, packs.size)
+        assertEquals(listOf("ta", "en", "hi", "kn", "te"), ids)
+    }
+
+    @Test
+    fun `every pack has a BCP-47 code matching its id`() {
+        LanguagePacks.parse(shippedPacks()).forEach { pack ->
+            assertTrue("'${pack.id}' code '${pack.code}' is not BCP-47", Regex("^[a-z]{2}-[A-Z]{2}$").matches(pack.code))
+            assertTrue("'${pack.id}' code must start with its id", pack.code.startsWith("${pack.id}-"))
+        }
+    }
+
+    @Test
+    fun `every pack names a distinct speaker`() {
+        val speakers = LanguagePacks.parse(shippedPacks()).map { it.speaker }
+
+        assertEquals("speaker ids must be unique per pack", speakers.size, speakers.toSet().size)
+        speakers.forEach { assertTrue("blank speaker id", it.isNotBlank()) }
+    }
+
+    @Test
+    fun `unchecked translations are not claimed as reviewed`() {
+        val byId = LanguagePacks.parse(shippedPacks()).associateBy { it.id }
+
+        // English was written by the author; the rest have never been read by a native
+        // speaker. If this test starts failing, someone marked a translation reviewed
+        // without the review happening.
+        assertTrue(byId.getValue("en").reviewed)
+        assertFalse(byId.getValue("ta").reviewed)
+        assertFalse(byId.getValue("hi").reviewed)
+        assertFalse(byId.getValue("kn").reviewed)
+        assertFalse(byId.getValue("te").reviewed)
+    }
+
+    @Test
+    fun `byId falls back to the first pack instead of throwing`() {
+        val packs = LanguagePacks.parse(shippedPacks())
+
+        assertEquals("ta", LanguagePacks.byId(packs, "ta").id)
+        assertEquals("ta", LanguagePacks.byId(packs, "nope").id)
+        assertEquals("ta", LanguagePacks.byId(packs, null).id)
+    }
+
+    @Test
+    fun `version mismatch is rejected`() {
+        try {
+            LanguagePacks.parse("""{"version": 99, "packs": []}""")
+            fail("expected a version mismatch to throw")
+        } catch (expected: IllegalArgumentException) {
+            assertTrue(expected.message.orEmpty().contains("99"))
+        }
+    }
+
+    private fun shippedPacks(): String {
+        val file = File("src/main/res/raw/packs.json")
+        assertTrue("packs.json not found at ${file.absolutePath}", file.isFile)
+        return file.readText()
+    }
+}

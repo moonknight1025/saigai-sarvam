@@ -52,7 +52,7 @@ import kotlin.math.roundToInt
 import org.yazhi.saigai.R
 import org.yazhi.saigai.cam.HandTracker
 import org.yazhi.saigai.cam.TrackerStatus
-import org.yazhi.saigai.model.LanguageMode
+import org.yazhi.saigai.model.LanguagePack
 import org.yazhi.saigai.model.Phrase
 import org.yazhi.saigai.tts.SpeakerStatus
 
@@ -66,7 +66,7 @@ import org.yazhi.saigai.tts.SpeakerStatus
 @Composable
 fun LiveBridgeScreen(
     caption: Phrase?,
-    languageMode: LanguageMode,
+    pack: LanguagePack,
     speakerStatus: SpeakerStatus,
     onReplay: () -> Unit,
 ) {
@@ -131,7 +131,7 @@ fun LiveBridgeScreen(
 
         CaptionSurface(
             caption = caption,
-            languageMode = languageMode,
+            pack = pack,
         )
 
         OutputActions(
@@ -139,9 +139,8 @@ fun LiveBridgeScreen(
             onReplay = onReplay,
         )
 
-        StaffSpeechPanel(languageMode = languageMode)
+        StaffSpeechPanel(pack = pack)
 
-        WordChipsPanel(languageMode = languageMode)
     }
 }
 
@@ -285,7 +284,7 @@ private fun SpeakerStatusLine(status: SpeakerStatus) {
     val (messageRes, isProblem) = when (status) {
         SpeakerStatus.READY -> R.string.tts_ready to false
         SpeakerStatus.INITIALISING -> R.string.tts_initialising to false
-        SpeakerStatus.TAMIL_VOICE_MISSING -> R.string.tts_tamil_missing to true
+        SpeakerStatus.VOICE_MISSING -> R.string.tts_voice_missing to true
         SpeakerStatus.UNAVAILABLE -> R.string.tts_unavailable to true
     }
     Text(
@@ -406,7 +405,7 @@ private fun ConfidenceRow(confidence: Float?) {
 @Composable
 private fun CaptionSurface(
     caption: Phrase?,
-    languageMode: LanguageMode,
+    pack: LanguagePack,
 ) {
     val shape = RoundedCornerShape(16.dp)
     val emptyText = stringResource(R.string.captions_placeholder)
@@ -430,20 +429,11 @@ private fun CaptionSurface(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                if (languageMode.showsTamil()) {
-                    Text(
-                        text = caption.ta,
-                        style = MaterialTheme.typography.displaySmall,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                }
-                if (languageMode.showsEnglish()) {
-                    Text(
-                        text = caption.en,
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                }
+                Text(
+                    text = caption.text(pack.id),
+                    style = MaterialTheme.typography.displaySmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
             }
         }
     }

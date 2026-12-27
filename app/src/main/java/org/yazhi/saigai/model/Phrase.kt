@@ -23,19 +23,27 @@ enum class PhraseCategory(val key: String) {
 }
 
 /**
- * One Quick Card. Tamil and English wording both live in the catalog so a single
- * card can speak either or both; UI chrome strings live in res/values(-ta).
+ * One Quick Card.
+ *
+ * Wording lives per language pack (M5) rather than in fixed `ta`/`en` fields, so
+ * adding a language is a data change plus audio, not a code change. [id] stays
+ * language-neutral and is the audio filename stem.
  */
 data class Phrase(
     val id: String,
     val category: PhraseCategory,
-    val ta: String,
-    val en: String,
-)
+    val texts: Map<String, String>,
+) {
+    fun text(packId: String): String = texts[packId] ?: texts[FALLBACK] ?: texts.values.first()
+
+    private companion object {
+        const val FALLBACK = "en"
+    }
+}
 
 object PhraseCatalog {
 
-    private const val CATALOG_VERSION = 1
+    private const val CATALOG_VERSION = 2
 
     fun load(context: Context): List<Phrase> {
         val json = context.resources.openRawResource(R.raw.phrases).use { stream ->
@@ -57,11 +65,15 @@ object PhraseCatalog {
         val array = root.getJSONArray("phrases")
         return (0 until array.length()).map { index ->
             val entry = array.getJSONObject(index)
+            val textsObject = entry.getJSONObject("texts")
+            val texts = textsObject.keys().asSequence().associateWith { key ->
+                textsObject.getString(key)
+            }
+            require(texts.isNotEmpty()) { "phrase ${entry.getString("id")} has no wording" }
             Phrase(
                 id = entry.getString("id"),
                 category = PhraseCategory.fromKey(entry.getString("category")),
-                ta = entry.getString("ta"),
-                en = entry.getString("en"),
+                texts = texts,
             )
         }
     }

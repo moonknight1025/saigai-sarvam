@@ -33,6 +33,13 @@ ASSETS_AUDIO = ROOT / "app" / "src" / "main" / "assets" / "audio"
 CATALOG = RES / "raw" / "phrases.json"
 STRINGS_EN = RES / "values" / "strings.xml"
 STRINGS_TA = RES / "values-ta" / "strings.xml"
+PACKS = RES / "raw" / "packs.json"
+LOCALES = {
+    "ta": (RES / "values-ta" / "strings.xml", re.compile(r"[\u0B80-\u0BFF]"), "Tamil"),
+    "hi": (RES / "values-hi" / "strings.xml", re.compile(r"[\u0900-\u097F]"), "Devanagari"),
+    "kn": (RES / "values-kn" / "strings.xml", re.compile(r"[\u0C80-\u0CFF]"), "Kannada"),
+    "te": (RES / "values-te" / "strings.xml", re.compile(r"[\u0C00-\u0C7F]"), "Telugu"),
+}
 MANIFEST = ROOT / "app" / "src" / "main" / "AndroidManifest.xml"
 KOTLIN_DIR = ROOT / "app" / "src" / "main" / "java"
 MERGED_MANIFESTS = sorted(
@@ -57,6 +64,7 @@ REQUIRED_PERMISSIONS = {
 
 CATEGORIES = {"hospital", "bank", "emergency", "general"}
 TAMIL_RANGE = re.compile(r"[\u0B80-\u0BFF]")
+PACK_IDS: list[str] = []
 FAILURES: list[str] = []
 
 
@@ -78,7 +86,7 @@ def load_strings(path: Path) -> dict[str, str]:
 
 
 def check_xml() -> None:
-    for path in (STRINGS_EN, STRINGS_TA, MANIFEST):
+    for path in [STRINGS_EN, *(path for path, _, _ in LOCALES.values()), MANIFEST]:
         try:
             ET.parse(path)
         except ET.ParseError as error:
@@ -86,33 +94,67 @@ def check_xml() -> None:
 
 
 def check_string_parity() -> None:
+    """Every language pack must define exactly the same screen-text keys.
+
+    A pack missing a key silently falls back to English mid-screen, which is worse
+    than not shipping the language, so parity is enforced rather than assumed.
+    """
     en = load_strings(STRINGS_EN)
-    ta = load_strings(STRINGS_TA)
 
-    only_en = sorted(set(en) - set(ta))
-    only_ta = sorted(set(ta) - set(en))
-    check(not only_en, f"strings missing from values-ta/strings.xml: {only_en}")
-    check(not only_ta, f"strings missing from values/strings.xml: {only_ta}")
-    check(en.get("app_name") != ta.get("app_name"), "Tamil and English app_name are identical")
+    for pack_id, (path, script, name) in LOCALES.items():
+        if not path.is_file():
+            fail(f"values-{pack_id}/strings.xml is missing")
+            continue
+        localized = load_strings(path)
+        only_en = sorted(set(en) - set(localized))
+        only_local = sorted(set(localized) - set(en))
+        check(not only_en, f"values-{pack_id}: strings missing vs values/: {only_en}")
+        check(not only_local, f"values-{pack_id}: strings not present in values/: {only_local}")
 
-    for key, value in ta.items():
+        for key, value in localized.items():
+            if key == "app_name":
+                continue
+            check(
+                bool(script.search(value)),
+                f"values-{pack_id} string '{key}' has no {name} script: {value!r}",
+            )
+            check(
+                value.replace("%1$s", "").replace("%1$d", "").strip() != "",
+                f"values-{pack_id} string '{key}' is only a placeholder",
+            )
+
+
+def check_packs() -> list[dict]:
+    raw = json.loads(PACKS.read_text(encoding="utf-8"))
+    packs = raw.get("packs", [])
+    check(raw.get("version") == 1, f"packs.json version is {raw.get('version')}, expected 1")
+    check(len(packs) >= 2, "need at least two language packs")
+
+    ids = [entry.get("id", "") for entry in packs]
+    check(len(ids) == len(set(ids)), f"duplicate pack ids: {ids}")
+
+    codes = [entry.get("code", "") for entry in packs]
+    check(len(codes) == len(set(codes)), f"duplicate pack codes: {codes}")
+
+    speakers = [entry.get("speaker", "") for entry in packs]
+    check(len(speakers) == len(set(speakers)), f"duplicate speakers: {speakers}")
+
+    for entry in packs:
+        pack_id = entry.get("id", "")
+        check(bool(re.fullmatch(r"[a-z]{2}", pack_id)), f"pack id not a 2-letter code: {pack_id!r}")
         check(
-            bool(TAMIL_RANGE.search(value)),
-            f"values-ta string '{key}' has no Tamil characters: {value!r}",
+            entry.get("code", "").startswith(f"{pack_id}-"),
+            f"{pack_id}: code {entry.get('code')!r} does not match the pack id",
         )
-    # Tamil localisation rule: never build sentences by concatenating fragments, so
-    # no Tamil string may be a bare placeholder interpolation.
-    for key, value in ta.items():
-        check(
-            value.replace("%1$s", "").strip() != "",
-            f"values-ta string '{key}' is only a placeholder",
-        )
+        check(bool(entry.get("label", "").strip()), f"{pack_id}: empty label")
+        check(bool(entry.get("speaker", "").strip()), f"{pack_id}: empty speaker")
+    return packs
 
 
 def check_catalog() -> list[dict]:
     raw = json.loads(CATALOG.read_text(encoding="utf-8"))
     phrases = raw.get("phrases", [])
-    check(raw.get("version") == 1, f"phrases.json version is {raw.get('version')}, expected 1")
+    check(raw.get("version") == 2, f"phrases.json version is {raw.get('version')}, expected 2")
     check(
         15 <= len(phrases) <= 20,
         f"phrase count {len(phrases)} is outside the 15-20 scope of design doc §3",
@@ -132,15 +174,20 @@ def check_catalog() -> list[dict]:
         check(category in CATEGORIES, f"{key}: unknown category {category!r}")
         if category in counts:
             counts[category] += 1
-        for field in ("ta", "en"):
-            check(bool(entry.get(field, "").strip()), f"{key}: empty '{field}'")
+        texts = entry.get("texts", {})
+        check(bool(texts), f"{key}: no texts")
+        for pack_id in PACK_IDS:
+            check(
+                bool(str(texts.get(pack_id, "")).strip()),
+                f"{key}: no wording for pack '{pack_id}'",
+            )
         check(
-            bool(TAMIL_RANGE.search(entry.get("ta", ""))),
-            f"{key}: 'ta' contains no Tamil characters: {entry.get('ta')!r}",
+            bool(TAMIL_RANGE.search(texts.get("ta", ""))),
+            f"{key}: 'ta' contains no Tamil characters: {texts.get('ta')!r}",
         )
         check(
-            not TAMIL_RANGE.search(entry.get("en", "")),
-            f"{key}: 'en' contains Tamil characters: {entry.get('en')!r}",
+            not TAMIL_RANGE.search(texts.get("en", "")),
+            f"{key}: 'en' contains Tamil characters: {texts.get('en')!r}",
         )
     duplicates = sorted(key for key, count in seen.items() if count > 1)
     check(not duplicates, f"duplicate phrase ids: {duplicates}")
@@ -236,7 +283,7 @@ def check_card_audio(phrases: list[dict]) -> None:
     empty: list[str] = []
     for phrase in phrases:
         base = str(phrase.get("id", "")).replace("-", "_")
-        for lang in ("ta", "en"):
+        for lang in PACK_IDS:
             path = ASSETS_AUDIO / f"{base}_{lang}.mp3"
             if not path.is_file():
                 missing.append(path.name)
@@ -246,11 +293,14 @@ def check_card_audio(phrases: list[dict]) -> None:
     check(not missing, f"missing bundled card audio: {sorted(missing)[:8]}")
     check(not empty, f"empty bundled card audio: {sorted(empty)[:8]}")
     if not missing and not empty:
-        print(f"card audio: {len(phrases) * 2} clips bundled (ta + en), offline playback covered")
+        print("card audio: " + str(len(phrases) * len(PACK_IDS)) + " clips bundled for packs " + ", ".join(PACK_IDS))
 
 
 def main() -> int:
+    global PACK_IDS
+    PACK_IDS = [entry["id"] for entry in json.loads(PACKS.read_text(encoding="utf-8"))["packs"]]
     check_xml()
+    check_packs()
     check_string_parity()
     phrases = check_catalog()
     check_card_audio(phrases)
@@ -258,7 +308,7 @@ def main() -> int:
     check_manifest()
     check_merged_manifest()
 
-    print(f"phrase catalog: {len(phrases)} phrases, version 1")
+    print(f"phrase catalog: {len(phrases)} phrases, packs: {', '.join(PACK_IDS)}")
     for category in sorted(CATEGORIES):
         count = sum(1 for phrase in phrases if phrase.get("category") == category)
         print(f"  {category:10} {count}")

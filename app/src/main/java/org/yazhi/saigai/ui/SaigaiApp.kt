@@ -1,21 +1,27 @@
 package org.yazhi.saigai.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -23,30 +29,36 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.yazhi.saigai.R
-import org.yazhi.saigai.model.LanguageMode
+import org.yazhi.saigai.model.LanguagePack
+import org.yazhi.saigai.model.LanguagePacks
 import org.yazhi.saigai.model.Phrase
 import org.yazhi.saigai.model.PhraseCatalog
 import org.yazhi.saigai.tts.PhraseSpeaker
 
-private enum class AppTab { LIVE, CARDS }
+private enum class AppTab { BRIDGE, CARDS, WORDS }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SaigaiApp() {
-    val context = LocalContext.current
+    val context = androidx.compose.ui.platform.LocalContext.current
     val phrases = remember { PhraseCatalog.load(context) }
+    val packs = remember { LanguagePacks.load(context) }
     val speaker = remember { PhraseSpeaker(context) }
 
-    var languageMode by rememberSaveable { mutableStateOf(LanguageMode.BOTH) }
-    var tab by rememberSaveable { mutableStateOf(AppTab.LIVE) }
+    var packId by rememberSaveable { mutableStateOf(packs.first().id) }
+    var tab by rememberSaveable { mutableStateOf(AppTab.BRIDGE) }
     var spokenId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val pack = LanguagePacks.byId(packs, packId)
 
     DisposableEffect(speaker) {
         speaker.start()
@@ -56,7 +68,7 @@ fun SaigaiApp() {
     val spoken = PhraseCatalog.byId(phrases, spokenId)
     val speak: (Phrase) -> Unit = { phrase ->
         spokenId = phrase.id
-        speaker.speak(phrase, languageMode)
+        speaker.speak(phrase, pack)
     }
 
     Scaffold(
@@ -64,26 +76,61 @@ fun SaigaiApp() {
             Column {
                 TopAppBar(
                     title = {
-                        Text(
-                            text = stringResource(R.string.app_name),
-                            style = MaterialTheme.typography.headlineMedium,
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_saigai_mark),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primary)
+                                    .padding(6.dp),
+                            )
+                            Column {
+                                Text(
+                                    text = stringResource(R.string.app_name),
+                                    style = MaterialTheme.typography.headlineMedium,
+                                )
+                                if (!pack.reviewed) {
+                                    Text(
+                                        text = stringResource(R.string.translation_unreviewed),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
                     },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                    ),
                 )
-                LanguageToggle(
-                    selected = languageMode,
-                    onSelect = { languageMode = it },
+
+                LanguageSelector(
+                    packs = packs,
+                    selectedId = pack.id,
+                    onSelect = { packId = it },
                 )
+
                 TabRow(selectedTabIndex = tab.ordinal) {
                     Tab(
-                        selected = tab == AppTab.LIVE,
-                        onClick = { tab = AppTab.LIVE },
+                        selected = tab == AppTab.BRIDGE,
+                        onClick = { tab = AppTab.BRIDGE },
                         text = { Text(stringResource(R.string.tab_live)) },
                     )
                     Tab(
                         selected = tab == AppTab.CARDS,
                         onClick = { tab = AppTab.CARDS },
                         text = { Text(stringResource(R.string.tab_cards)) },
+                    )
+                    Tab(
+                        selected = tab == AppTab.WORDS,
+                        onClick = { tab = AppTab.WORDS },
+                        text = { Text(stringResource(R.string.tab_words)) },
                     )
                 }
             }
@@ -95,75 +142,55 @@ fun SaigaiApp() {
                 .padding(innerPadding),
         ) {
             when (tab) {
-                AppTab.LIVE -> LiveBridgeScreen(
+                AppTab.BRIDGE -> LiveBridgeScreen(
                     caption = spoken,
-                    languageMode = languageMode,
+                    pack = pack,
                     speakerStatus = speaker.status,
                     onReplay = { spoken?.let { speak(it) } },
                 )
                 AppTab.CARDS -> QuickCardsScreen(
                     phrases = phrases,
-                    languageMode = languageMode,
+                    pack = pack,
                     onSpeak = speak,
                 )
+                AppTab.WORDS -> WordChipsPanel(pack = pack)
             }
         }
     }
 }
 
 /**
- * Single-tap header switch for தமிழ் / English / Both (design doc §4).
- * Chips instead of a segmented control so the labels wrap safely with the
- * 30–60% Tamil expansion described in the tamil-localization skill.
+ * One chip per language pack, labelled in its own script so a Tamil speaker can find
+ * Tamil without reading English. Horizontally scrollable because five labels plus
+ * Tamil's wider glyphs overflow a 360dp-wide phone.
  */
 @Composable
-private fun LanguageToggle(
-    selected: LanguageMode,
-    onSelect: (LanguageMode) -> Unit,
+private fun LanguageSelector(
+    packs: List<LanguagePack>,
+    selectedId: String,
+    onSelect: (String) -> Unit,
 ) {
-    val toggleLabel = stringResource(R.string.language_toggle_label)
+    val label = stringResource(R.string.language_toggle_label)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 4.dp)
-            .semantics {
-                contentDescription = toggleLabel
-            },
+            .semantics { contentDescription = label },
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        LanguageChip(
-            label = stringResource(R.string.lang_tamil),
-            selected = selected == LanguageMode.TAMIL,
-            onClick = { onSelect(LanguageMode.TAMIL) },
-        )
-        LanguageChip(
-            label = stringResource(R.string.lang_english),
-            selected = selected == LanguageMode.ENGLISH,
-            onClick = { onSelect(LanguageMode.ENGLISH) },
-        )
-        LanguageChip(
-            label = stringResource(R.string.lang_both),
-            selected = selected == LanguageMode.BOTH,
-            onClick = { onSelect(LanguageMode.BOTH) },
-        )
-    }
-}
-
-@Composable
-private fun LanguageChip(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
+        packs.forEach { pack ->
+            FilterChip(
+                selected = pack.id == selectedId,
+                onClick = { onSelect(pack.id) },
+                label = {
+                    Text(text = pack.label, style = MaterialTheme.typography.labelLarge)
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                ),
             )
-        },
-    )
+        }
+    }
 }

@@ -48,17 +48,36 @@ class PhraseCatalogTest {
     }
 
     @Test
-    fun `tamil column holds Tamil script and english column does not`() {
+    fun `every phrase has wording for every shipped pack`() {
+        val packs = LanguagePacks.parse(shippedPacks())
+        PhraseCatalog.parse(shippedCatalog()).forEach { phrase ->
+            packs.forEach { pack ->
+                assertTrue(
+                    "'${phrase.id}' has no wording for pack '${pack.id}'",
+                    phrase.texts[pack.id].orEmpty().isNotBlank(),
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `tamil holds Tamil script and english does not`() {
         PhraseCatalog.parse(shippedCatalog()).forEach { phrase ->
             assertTrue(
-                "'${phrase.id}' has no Tamil in its ta field",
-                tamilRange.containsMatchIn(phrase.ta),
+                "'${phrase.id}' has no Tamil in its ta text",
+                tamilRange.containsMatchIn(phrase.text("ta")),
             )
             assertTrue(
-                "'${phrase.id}' has Tamil in its en field",
-                !tamilRange.containsMatchIn(phrase.en),
+                "'${phrase.id}' has Tamil in its en text",
+                !tamilRange.containsMatchIn(phrase.text("en")),
             )
         }
+    }
+
+    @Test
+    fun `text falls back to english for an unknown pack`() {
+        val phrase = PhraseCatalog.parse(shippedCatalog()).first()
+        assertEquals(phrase.texts["en"], phrase.text("xx"))
     }
 
     @Test
@@ -95,9 +114,13 @@ class PhraseCatalogTest {
     }
 
     /** Unit tests run with the `app` module as working directory. */
-    private fun shippedCatalog(): String {
-        val file = File("src/main/res/raw/phrases.json")
-        assertTrue("catalog not found at ${file.absolutePath}", file.isFile)
+    private fun shippedCatalog(): String = rawFile("phrases.json")
+
+    private fun shippedPacks(): String = rawFile("packs.json")
+
+    private fun rawFile(name: String): String {
+        val file = File("src/main/res/raw/$name")
+        assertTrue("$name not found at ${file.absolutePath}", file.isFile)
         return file.readText()
     }
 }

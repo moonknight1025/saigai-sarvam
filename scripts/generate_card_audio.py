@@ -32,13 +32,7 @@ CATALOG = ROOT / "app" / "src" / "main" / "res" / "raw" / "phrases.json"
 OUT_DIR = ROOT / "app" / "src" / "main" / "assets" / "audio"
 
 DEFAULT_PROXY = "https://saigai-proxy.saigai-hack.workers.dev"
-
-# Documented `speaker` values from the Sarvam TTS API reference. Tamil and
-# English personas are both "-customer" so the register suits a counter.
-VOICES = {
-    "ta": ("ta-IN", "nila_ta_customer"),
-    "en": ("en-IN", "ishita_en_customer"),
-}
+PACKS = ROOT / "app" / "src" / "main" / "res" / "raw" / "packs.json"
 
 # Stay under the proxy's per-client limit (20 requests/minute).
 MIN_INTERVAL_SECONDS = 3.5
@@ -81,6 +75,9 @@ def main() -> int:
 
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
     phrases = catalog["phrases"]
+    # The proxy decides the voice, so the script only needs to know which packs
+    # exist; speaker ids live in packs.json and are documented in the TTS reference.
+    packs = json.loads(PACKS.read_text(encoding="utf-8"))["packs"]
     if args.only:
         phrases = [p for p in phrases if p["id"] == args.only]
         if not phrases:
@@ -91,15 +88,15 @@ def main() -> int:
 
     planned = []
     for phrase in phrases:
-        for lang in ("ta", "en"):
+        for lang in [pack["id"] for pack in packs]:
             target = OUT_DIR / asset_name(phrase["id"], lang)
             if target.is_file() and target.stat().st_size > 0 and not args.force:
                 continue
             planned.append((phrase, lang, target))
 
-    total = len(phrases) * 2
+    total = len(phrases) * len(packs)
     print(f"proxy      : {args.proxy}")
-    print(f"cards      : {len(phrases)} phrases x 2 languages = {total} files")
+    print(f"cards      : {len(phrases)} phrases x {len(packs)} languages = {total} files")
     print(f"to generate: {len(planned)} (the rest are cached)")
     if not planned:
         print("nothing to do")
@@ -111,8 +108,9 @@ def main() -> int:
 
     made = 0
     for index, (phrase, lang, target) in enumerate(planned, start=1):
-        language_code, speaker = VOICES[lang]
-        text = phrase[lang]
+        pack = next(entry for entry in packs if entry["id"] == lang)
+        language_code, speaker = pack["code"], pack["speaker"]
+        text = phrase["texts"][lang]
         if index > 1:
             time.sleep(MIN_INTERVAL_SECONDS)
         try:

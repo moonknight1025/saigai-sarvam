@@ -1,19 +1,127 @@
 {
-  "version": 1,
+  "version": 2,
   "review_status": "pending-native-tamil-review",
-  "review_note": "Word chips are provisional translation, not reviewed by a native Tamil or ISL contributor (M0).",
+  "review_note": "hi/kn/te added during the hackathon; unreviewed by native speakers.",
   "words": [
-    { "id": "PAIN", "ta": "வலி", "en": "pain" },
-    { "id": "HEAD", "ta": "தலை", "en": "head" },
-    { "id": "STOMACH", "ta": "வயிறு", "en": "stomach" },
-    { "id": "FEVER", "ta": "காய்ச்சல்", "en": "fever" },
-    { "id": "MEDICINE", "ta": "மருந்து", "en": "medicine" },
-    { "id": "DOCTOR", "ta": "மருத்துவர்", "en": "doctor" },
-    { "id": "MONEY", "ta": "பணம்", "en": "money" },
-    { "id": "ATM", "ta": "ஏடிஎம்", "en": "ATM" },
-    { "id": "HELP", "ta": "உதவி", "en": "help" },
-    { "id": "WATER", "ta": "தண்ணீர்", "en": "water" },
-    { "id": "TOILET", "ta": "கழிவறை", "en": "toilet" },
-    { "id": "THANK_YOU", "ta": "நன்றி", "en": "thank you" }
+    {
+      "id": "PAIN",
+      "texts": {
+        "ta": "வலி",
+        "en": "pain",
+        "hi": "दर्द",
+        "kn": "ನೋವು",
+        "te": "నొప్పి"
+      }
+    },
+    {
+      "id": "HEAD",
+      "texts": {
+        "ta": "தலை",
+        "en": "head",
+        "hi": "सिर",
+        "kn": "ತಲೆ",
+        "te": "తల"
+      }
+    },
+    {
+      "id": "STOMACH",
+      "texts": {
+        "ta": "வயிறு",
+        "en": "stomach",
+        "hi": "पेट",
+        "kn": "ಹೊಟ್ಟೆ",
+        "te": "కడుపు"
+      }
+    },
+    {
+      "id": "FEVER",
+      "texts": {
+        "ta": "காய்ச்சல்",
+        "en": "fever",
+        "hi": "बुखार",
+        "kn": "ಜ್ವರ",
+        "te": "జ్వరం"
+      }
+    },
+    {
+      "id": "MEDICINE",
+      "texts": {
+        "ta": "மருந்து",
+        "en": "medicine",
+        "hi": "दवा",
+        "kn": "ಔಷಧಿ",
+        "te": "మందు"
+      }
+    },
+    {
+      "id": "DOCTOR",
+      "texts": {
+        "ta": "மருத்துவர்",
+        "en": "doctor",
+        "hi": "डॉक्टर",
+        "kn": "ವೈದ್ಯರು",
+        "te": "డాక్టర్"
+      }
+    },
+    {
+      "id": "MONEY",
+      "texts": {
+        "ta": "பணம்",
+        "en": "money",
+        "hi": "पैसा",
+        "kn": "ಹಣ",
+        "te": "డబ్బు"
+      }
+    },
+    {
+      "id": "ATM",
+      "texts": {
+        "ta": "ஏடிஎம்",
+        "en": "ATM",
+        "hi": "एटीएम",
+        "kn": "ಎಟಿಎಂ",
+        "te": "ఏటీఎం"
+      }
+    },
+    {
+      "id": "HELP",
+      "texts": {
+        "ta": "உதவி",
+        "en": "help",
+        "hi": "मदद",
+        "kn": "ಸಹಾಯ",
+        "te": "సహాయం"
+      }
+    },
+    {
+      "id": "WATER",
+      "texts": {
+        "ta": "தண்ணீர்",
+        "en": "water",
+        "hi": "पानी",
+        "kn": "ನೀರು",
+        "te": "నీరు"
+      }
+    },
+    {
+      "id": "TOILET",
+      "texts": {
+        "ta": "கழிவறை",
+        "en": "toilet",
+        "hi": "शौचालय",
+        "kn": "ಶೌಚಾಲಯ",
+        "te": "మరుగుదొడ్డి"
+      }
+    },
+    {
+      "id": "THANK_YOU",
+      "texts": {
+        "ta": "நன்றி",
+        "en": "thank you",
+        "hi": "धन्यवाद",
+        "kn": "ಧನ್ಯವಾದ",
+        "te": "ధన్యవాదాలు"
+      }
+    }
   ]
 }

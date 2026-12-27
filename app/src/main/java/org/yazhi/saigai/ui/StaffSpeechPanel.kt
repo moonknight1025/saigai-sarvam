@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import org.yazhi.saigai.R
-import org.yazhi.saigai.model.LanguageMode
+import org.yazhi.saigai.model.LanguagePack
 import org.yazhi.saigai.speech.Failure
 import org.yazhi.saigai.speech.SimplifyNote
 import org.yazhi.saigai.speech.SpeechState
@@ -53,7 +53,7 @@ import org.yazhi.saigai.speech.StaffSpeechClient
  * the brief requires the user to see when the mic is live, and no audio is stored.
  */
 @Composable
-fun StaffSpeechPanel(languageMode: LanguageMode) {
+fun StaffSpeechPanel(pack: LanguagePack) {
     val context = LocalContext.current
     val client = remember { StaffSpeechClient() }
     var granted by remember { mutableStateOf(hasRecordAudioPermission(context)) }
@@ -66,8 +66,8 @@ fun StaffSpeechPanel(languageMode: LanguageMode) {
         deniedOnce = true
     }
 
-    LaunchedEffect(languageMode) {
-        client.language = if (languageMode == LanguageMode.ENGLISH) "en-IN" else "ta-IN"
+    LaunchedEffect(pack) {
+        client.language = pack.code
     }
     DisposableEffect(client) {
         onDispose { client.dispose() }

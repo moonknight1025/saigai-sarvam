@@ -8,9 +8,6 @@
 
     <!-- Language toggle -->
     <string name="language_toggle_label">Output language</string>
-    <string name="lang_tamil">தமிழ்</string>
-    <string name="lang_english">English</string>
-    <string name="lang_both">Both</string>
 
     <!-- Live Bridge screen -->
     <string name="captions_placeholder">Point the camera at a sign, or tap a Quick Card.</string>
@@ -76,8 +73,10 @@
     <string name="card_speaks">Speaks: %1$s</string>
 
     <!-- Speech output -->
-    <string name="tts_tamil_missing">Tamil voice is not installed on this device. Install it in Settings → Text-to-speech.</string>
+    <string name="tts_voice_missing">No voice is available for this language on this device.</string>
     <string name="tts_unavailable">Speech output is unavailable on this device.</string>
     <string name="tts_ready">Speech output ready.</string>
     <string name="tts_initialising">Preparing speech output…</string>
+    <string name="tab_words">Words</string>
+    <string name="translation_unreviewed">Translation not checked by a native speaker</string>
 </resources>

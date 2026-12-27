@@ -33,7 +33,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.yazhi.saigai.R
-import org.yazhi.saigai.model.LanguageMode
+import org.yazhi.saigai.model.LanguagePack
 import org.yazhi.saigai.model.Phrase
 import org.yazhi.saigai.model.PhraseCatalog
 import org.yazhi.saigai.model.PhraseCategory
@@ -47,7 +47,7 @@ import org.yazhi.saigai.model.PhraseCategory
 @Composable
 fun QuickCardsScreen(
     phrases: List<Phrase>,
-    languageMode: LanguageMode,
+    pack: LanguagePack,
     onSpeak: (Phrase) -> Unit,
 ) {
     var category by rememberSaveable { mutableStateOf(PhraseCategory.HOSPITAL) }
@@ -74,7 +74,7 @@ fun QuickCardsScreen(
             items(visible, key = { it.id }) { phrase ->
                 PhraseCard(
                     phrase = phrase,
-                    languageMode = languageMode,
+                    pack = pack,
                     onClick = { onSpeak(phrase) },
                 )
             }
@@ -122,11 +122,11 @@ private fun CategoryRow(
 @Composable
 private fun PhraseCard(
     phrase: Phrase,
-    languageMode: LanguageMode,
+    pack: LanguagePack,
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(16.dp)
-    val description = stringResource(R.string.card_speaks, phraseLabel(phrase, languageMode))
+    val description = stringResource(R.string.card_speaks, phrase.text(pack.id))
     Card(
         onClick = onClick,
         shape = shape,
@@ -149,29 +149,13 @@ private fun PhraseCard(
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            if (languageMode.showsTamil()) {
-                Text(
-                    text = phrase.ta,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
-            }
-            if (languageMode.showsEnglish()) {
-                Text(
-                    text = phrase.en,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
-            }
+            Text(
+                text = phrase.text(pack.id),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
         }
     }
-}
-
-/** Both scripts, always — used for the spoken accessibility description. */
-private fun phraseLabel(phrase: Phrase, languageMode: LanguageMode): String = when (languageMode) {
-    LanguageMode.TAMIL -> phrase.ta
-    LanguageMode.ENGLISH -> phrase.en
-    LanguageMode.BOTH -> "${phrase.ta} · ${phrase.en}"
 }
 
 private fun PhraseCategory.labelRes(): Int = when (this) {

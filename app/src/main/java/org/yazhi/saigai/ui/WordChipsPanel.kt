@@ -31,7 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.yazhi.saigai.R
-import org.yazhi.saigai.model.LanguageMode
+import org.yazhi.saigai.model.LanguagePack
 import org.yazhi.saigai.model.WordCatalog
 import org.yazhi.saigai.speech.Failure
 import org.yazhi.saigai.speech.WordSentenceClient
@@ -46,7 +46,7 @@ import org.yazhi.saigai.speech.WordState
  */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
-fun WordChipsPanel(languageMode: LanguageMode) {
+fun WordChipsPanel(pack: LanguagePack) {
     val context = LocalContext.current
     val words = remember { WordCatalog.load(context) }
     val client = remember { WordSentenceClient() }
@@ -56,7 +56,7 @@ fun WordChipsPanel(languageMode: LanguageMode) {
         onDispose { client.dispose() }
     }
 
-    val languageCode = if (languageMode == LanguageMode.ENGLISH) "en-IN" else "ta-IN"
+    val languageCode = pack.code
     val state = client.state
     val chips = selected.mapNotNull { id -> words.firstOrNull { it.id == id } }
     val requester = remember { BringIntoViewRequester() }
@@ -92,14 +92,14 @@ fun WordChipsPanel(languageMode: LanguageMode) {
                                 selected + word.id
                             }
                         },
-                        label = { Text(word.label(languageMode)) },
+                        label = { Text(word.text(pack.id)) },
                     )
                 }
             }
 
             Button(
                 onClick = {
-                    client.compose(chips.map { it.en }, languageCode)
+                    client.compose(chips.map { it.text("en") }, languageCode)
                 },
                 enabled = chips.isNotEmpty() && state !is WordState.Composing,
                 modifier = Modifier.fillMaxWidth(),

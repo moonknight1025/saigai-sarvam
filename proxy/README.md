@@ -31,7 +31,7 @@ Worker; the key never ships in the APK and is never in git.
 | Per-client burst | 20 requests/minute |
 | Global daily cap | 300 requests per UTC day |
 | Chat models | `sarvam-105b`, `sarvam-105b-conversations` only |
-| Languages | `ta-IN`, `en-IN`, `hi-IN` only |
+| Languages | `ta-IN`, `en-IN`, `hi-IN`, `kn-IN`, `te-IN` only |
 
 Two honest caveats:
 

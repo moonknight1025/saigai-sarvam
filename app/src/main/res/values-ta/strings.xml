@@ -8,9 +8,6 @@
 
     <!-- Language toggle -->
     <string name="language_toggle_label">வெளியீட்டு மொழி</string>
-    <string name="lang_tamil">தமிழ்</string>
-    <string name="lang_english">ஆங்கிலம்</string>
-    <string name="lang_both">இரண்டும்</string>
 
     <!-- Live Bridge screen -->
     <string name="captions_placeholder">அடையாளத்தைக் கேமராவுக்குக் காட்டுங்கள், அல்லது விரைவு அட்டையைத் தட்டுங்கள்.</string>
@@ -76,8 +73,10 @@
     <string name="card_speaks">பேசுவது: %1$s</string>
 
     <!-- Speech output -->
-    <string name="tts_tamil_missing">இந்தச் சாதனத்தில் தமிழ்க் குரல் நிறுவப்படவில்லை. அமைப்புகள் → உரையிலிருந்து பேச்சு என்பதில் நிறுவுங்கள்.</string>
+    <string name="tts_voice_missing">இந்த மொழிக்கு இந்தச் சாதனத்தில் குரல் இல்லை.</string>
     <string name="tts_unavailable">இந்தச் சாதனத்தில் பேச்சு வெளியீடு இல்லை.</string>
     <string name="tts_ready">பேச்சு வெளியீடு தயார்.</string>
     <string name="tts_initialising">பேச்சு வெளியீடு தயாராகிறது…</string>
+    <string name="tab_words">சொற்கள்</string>
+    <string name="translation_unreviewed">இந்த மொழிபெயர்ப்பை தாய்மொழி பேச்சாளர் சரிபார்க்கவில்லை</string>
 </resources>
