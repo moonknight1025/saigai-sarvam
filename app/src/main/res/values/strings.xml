@@ -21,8 +21,6 @@
     <string name="camera_active">Camera running</string>
     <string name="camera_unavailable">This device has no usable camera.</string>
     <string name="camera_failed">The camera could not start.</string>
-    <string name="confidence_label">Confidence</string>
-    <string name="confidence_no_hand">no hand</string>
 
     <!-- Hand tracking (M2 input stage) -->
     <string name="hand_tracking_title">Hand tracking</string>

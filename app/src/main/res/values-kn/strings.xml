@@ -18,8 +18,6 @@
     <string name="camera_active">ಕ್ಯಾಮರಾ ಚಾಲನೆಯಲ್ಲಿದೆ</string>
     <string name="camera_unavailable">ಈ ಫೋನ್‌ನಲ್ಲಿ ಬಳಸಬಹುದಾದ ಕ್ಯಾಮರಾ ಇಲ್ಲ.</string>
     <string name="camera_failed">ಕ್ಯಾಮರಾ ಪ್ರಾರಂಭವಾಗಲಿಲ್ಲ.</string>
-    <string name="confidence_label">ವಿಶ್ವಾಸ</string>
-    <string name="confidence_no_hand">ಕೈ ಇಲ್ಲ</string>
     <string name="hand_tracking_title">ಕೈ ಗುರುತಿಸುವಿಕೆ</string>
     <string name="hand_none">ಚಿತ್ರದಲ್ಲಿ ಕೈ ಇಲ್ಲ.</string>
     <string name="hand_detected">ಗುರುತಿಸಿದ ಕೈಗಳು: %1$d</string>

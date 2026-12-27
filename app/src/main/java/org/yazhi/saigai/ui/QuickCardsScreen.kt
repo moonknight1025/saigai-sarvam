@@ -136,9 +136,10 @@ private fun PhraseCard(
         ),
         modifier = Modifier
             .fillMaxWidth()
-            // min, not fixed: a three-line Tamil phrase plus its English line needs
-            // more than 132dp at 20sp, and a fixed height clipped the English text.
-            .heightIn(min = 132.dp)
+            // One language per card since M5, so a modest minimum plus vertical
+            // centring keeps short Hindi cards from looking empty and still fits a
+            // three-line Tamil phrase.
+            .heightIn(min = 84.dp)
             .clip(shape)
             .border(2.dp, MaterialTheme.colorScheme.primary, shape)
             .semantics { contentDescription = description },
@@ -147,7 +148,7 @@ private fun PhraseCard(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.Center,
         ) {
             Text(
                 text = phrase.text(pack.id),

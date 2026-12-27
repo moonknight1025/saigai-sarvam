@@ -3,8 +3,8 @@
     <string name="app_name">சைகை</string>
 
     <!-- Navigation -->
-    <string name="tab_live">நேரடி பாலம்</string>
-    <string name="tab_cards">விரைவு அட்டைகள்</string>
+    <string name="tab_live">பாலம்</string>
+    <string name="tab_cards">அட்டைகள்</string>
 
     <!-- Language toggle -->
     <string name="language_toggle_label">வெளியீட்டு மொழி</string>
@@ -21,8 +21,6 @@
     <string name="camera_active">கேமரா இயங்குகிறது</string>
     <string name="camera_unavailable">இந்தச் சாதனத்தில் பயன்படும் கேமரா இல்லை.</string>
     <string name="camera_failed">கேமராவைத் தொடங்க முடியவில்லை.</string>
-    <string name="confidence_label">நம்பிக்கை அளவு</string>
-    <string name="confidence_no_hand">கை இல்லை</string>
 
     <!-- Hand tracking (M2 input stage) -->
     <string name="hand_tracking_title">கை கண்காணிப்பு</string>

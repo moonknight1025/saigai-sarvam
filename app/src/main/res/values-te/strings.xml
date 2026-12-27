@@ -18,8 +18,6 @@
     <string name="camera_active">కెమెరా నడుస్తోంది</string>
     <string name="camera_unavailable">ఈ ఫోన్‌లో పనిచేసే కెమెరా లేదు.</string>
     <string name="camera_failed">కెమెరా ప్రారంభం కాలేదు.</string>
-    <string name="confidence_label">విశ్వాసం</string>
-    <string name="confidence_no_hand">చేయి లేదు</string>
     <string name="hand_tracking_title">చేయి గుర్తింపు</string>
     <string name="hand_none">ఫ్రేమ్‌లో చేయి లేదు.</string>
     <string name="hand_detected">గుర్తించిన చేతులు: %1$d</string>

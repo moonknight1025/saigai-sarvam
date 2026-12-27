@@ -18,8 +18,6 @@
     <string name="camera_active">कैमरा चालू है</string>
     <string name="camera_unavailable">इस फ़ोन में काम का कैमरा नहीं है।</string>
     <string name="camera_failed">कैमरा शुरू नहीं हो सका।</string>
-    <string name="confidence_label">विश्वास</string>
-    <string name="confidence_no_hand">हाथ नहीं</string>
     <string name="hand_tracking_title">हाथ की पहचान</string>
     <string name="hand_none">फ़्रेम में कोई हाथ नहीं।</string>
     <string name="hand_detected">पहचाने गए हाथ: %1$d</string>

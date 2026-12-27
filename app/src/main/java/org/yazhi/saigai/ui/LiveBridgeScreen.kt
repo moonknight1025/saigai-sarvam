@@ -123,11 +123,11 @@ fun LiveBridgeScreen(
             onOpenSettings = { context.openAppSettings() },
         )
 
-        HandTrackingPanel(tracker = handTracker, cameraGranted = cameraGranted)
-
-        SpeakerStatusLine(speakerStatus)
-
-        ConfidenceRow(confidence = handTracker.hands.maxOfOrNull { it.score })
+        TrackingStrip(
+            tracker = handTracker,
+            cameraGranted = cameraGranted,
+            speakerStatus = speakerStatus,
+        )
 
         CaptionSurface(
             caption = caption,
@@ -173,7 +173,7 @@ private fun CameraPanel(
             .fillMaxWidth()
             .height(220.dp)
             .clip(shape)
-            .border(2.dp, MaterialTheme.colorScheme.outline, shape),
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape),
         color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
         Column(
@@ -237,7 +237,7 @@ private fun LivePreviewPanel(
                 .fillMaxWidth()
                 .height(220.dp)
                 .clip(shape)
-                .border(2.dp, MaterialTheme.colorScheme.outline, shape),
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape),
         ) {
             CameraPreview(
                 lensFacing = lensFacing,
@@ -279,40 +279,25 @@ private fun LivePreviewPanel(
  * Design doc §10 open question: budget Android devices often ship without a Tamil
  * offline voice. Say so on screen instead of failing silently into English-only audio.
  */
-@Composable
-private fun SpeakerStatusLine(status: SpeakerStatus) {
-    val (messageRes, isProblem) = when (status) {
-        SpeakerStatus.READY -> R.string.tts_ready to false
-        SpeakerStatus.INITIALISING -> R.string.tts_initialising to false
-        SpeakerStatus.VOICE_MISSING -> R.string.tts_voice_missing to true
-        SpeakerStatus.UNAVAILABLE -> R.string.tts_unavailable to true
-    }
-    Text(
-        text = stringResource(messageRes),
-        style = MaterialTheme.typography.bodyMedium,
-        color = if (isProblem) {
-            MaterialTheme.colorScheme.error
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        },
-        modifier = Modifier.fillMaxWidth(),
-    )
-}
-
 /**
- * Hand-landmark stage of design doc §4 (M2). It reports exactly what the model
- * produced — how many hands, where the 21 landmarks are, and the presence score —
- * and then states plainly that phrase classification is not trained yet.
+ * One compact strip for everything the camera proves: hand landmarks, the presence
+ * score, and whether speech output is ready.
+ *
+ * This used to be three separate bordered cards stacked under the preview, which
+ * made the Bridge screen read as a wall of boxes. Same information, one block.
  */
 @Composable
-private fun HandTrackingPanel(
+private fun TrackingStrip(
     tracker: HandTracker,
     cameraGranted: Boolean,
+    speakerStatus: SpeakerStatus,
 ) {
     val shape = RoundedCornerShape(16.dp)
     val count = tracker.hands.size
+    val confidence = tracker.hands.maxOfOrNull { it.score }
     val isProblem = tracker.status == TrackerStatus.MODEL_MISSING ||
         tracker.status == TrackerStatus.FAILED
+
     val statusText = when {
         !cameraGranted -> stringResource(R.string.hand_idle)
         tracker.status == TrackerStatus.MODEL_MISSING -> stringResource(R.string.hand_model_missing)
@@ -322,83 +307,81 @@ private fun HandTrackingPanel(
         else -> stringResource(R.string.hand_detected, count)
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .border(2.dp, MaterialTheme.colorScheme.outline, shape)
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(
-            text = stringResource(R.string.hand_tracking_title),
-            style = MaterialTheme.typography.titleLarge,
-        )
-        Text(
-            text = statusText,
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (isProblem) {
-                MaterialTheme.colorScheme.error
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-        )
-        // Surface the real reason a failed init failed. Without this the screen only
-        // says "unavailable" and the cause has to be dug out of logcat.
-        val failureDetail = tracker.error
-        if (isProblem && failureDetail != null) {
-            Text(
-                text = failureDetail,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-            )
-        }
-        if (count > 0) {
-            HandSkeleton(
-                hands = tracker.hands,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.fillMaxWidth(0.6f),
-            )
-        }
-        Text(
-            text = stringResource(R.string.hand_classifier_pending),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    val (speechRes, speechIsProblem) = when (speakerStatus) {
+        SpeakerStatus.READY -> R.string.tts_ready to false
+        SpeakerStatus.INITIALISING -> R.string.tts_initialising to false
+        SpeakerStatus.VOICE_MISSING -> R.string.tts_voice_missing to true
+        SpeakerStatus.UNAVAILABLE -> R.string.tts_unavailable to true
     }
-}
 
-/**
- * Design doc §4's confidence meter, now fed by the real hand-presence score instead
- * of a hardcoded 0f. A null score means nothing is being tracked, which is shown as
- * "no hand" rather than a misleading 0%.
- */
-@Composable
-private fun ConfidenceRow(confidence: Float?) {
-    val label = stringResource(R.string.confidence_label)
-    val valueText = if (confidence == null) {
-        stringResource(R.string.confidence_no_hand)
-    } else {
-        // Built in code, not in strings.xml: a "%1$d%%" resource carries no Tamil
-        // and would be a meaningless entry in values-ta.
-        "${(confidence * 100).roundToInt()}%"
-    }
-    val description = "$label: $valueText"
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+    Surface(
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(text = label, style = MaterialTheme.typography.bodyMedium)
-            Text(text = valueText, style = MaterialTheme.typography.bodyMedium)
+            // Stacked, not space-between: Tamil status text is long enough to wrap
+            // into three lines and used to overlap the title.
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = stringResource(R.string.hand_tracking_title),
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                Text(
+                    text = statusText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (isProblem) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+            }
+
+            if (isProblem) {
+                tracker.error?.let { detail ->
+                    Text(
+                        text = detail,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+
+            if (count > 0) {
+                HandSkeleton(
+                    hands = tracker.hands,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.fillMaxWidth(0.45f),
+                )
+            }
+
+            // Presence score, drawn only when there is something to score.
+            if (confidence != null) {
+                LinearProgressIndicator(
+                    progress = { confidence },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            Text(
+                text = stringResource(R.string.hand_classifier_pending),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = stringResource(speechRes),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (speechIsProblem) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
         }
-        LinearProgressIndicator(
-            progress = { confidence ?: 0f },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 4.dp)
-                .semantics { contentDescription = description },
-        )
     }
 }
 
@@ -413,7 +396,7 @@ private fun CaptionSurface(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .border(2.dp, MaterialTheme.colorScheme.outline, shape),
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape),
         color = MaterialTheme.colorScheme.background,
     ) {
         Column(

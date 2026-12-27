@@ -71,93 +71,96 @@ fun SaigaiApp() {
         speaker.speak(phrase, pack)
     }
 
-    Scaffold(
-        topBar = {
-            Column {
-                TopAppBar(
-                    title = {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_saigai_mark),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.primary)
-                                    .padding(6.dp),
-                            )
-                            Column {
-                                Text(
-                                    text = stringResource(R.string.app_name),
-                                    style = MaterialTheme.typography.headlineMedium,
+    LocalizedContent(pack.code) {
+        Scaffold(
+            topBar = {
+                Column {
+                    TopAppBar(
+                        title = {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_saigai_mark),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.primary)
+                                        .padding(6.dp),
                                 )
-                                if (!pack.reviewed) {
+                                Column {
                                     Text(
-                                        text = stringResource(R.string.translation_unreviewed),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        text = stringResource(R.string.app_name),
+                                        style = MaterialTheme.typography.headlineMedium,
                                     )
+                                    if (!pack.reviewed) {
+                                        Text(
+                                            text = stringResource(R.string.translation_unreviewed),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
                                 }
                             }
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                    ),
-                )
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                        ),
+                    )
 
-                LanguageSelector(
-                    packs = packs,
-                    selectedId = pack.id,
-                    onSelect = { packId = it },
-                )
+                    LanguageSelector(
+                        packs = packs,
+                        selectedId = pack.id,
+                        onSelect = { packId = it },
+                    )
 
-                TabRow(selectedTabIndex = tab.ordinal) {
-                    Tab(
-                        selected = tab == AppTab.BRIDGE,
-                        onClick = { tab = AppTab.BRIDGE },
-                        text = { Text(stringResource(R.string.tab_live)) },
-                    )
-                    Tab(
-                        selected = tab == AppTab.CARDS,
-                        onClick = { tab = AppTab.CARDS },
-                        text = { Text(stringResource(R.string.tab_cards)) },
-                    )
-                    Tab(
-                        selected = tab == AppTab.WORDS,
-                        onClick = { tab = AppTab.WORDS },
-                        text = { Text(stringResource(R.string.tab_words)) },
-                    )
+                    TabRow(selectedTabIndex = tab.ordinal) {
+                        Tab(
+                            selected = tab == AppTab.BRIDGE,
+                            onClick = { tab = AppTab.BRIDGE },
+                            text = { Text(stringResource(R.string.tab_live)) },
+                        )
+                        Tab(
+                            selected = tab == AppTab.CARDS,
+                            onClick = { tab = AppTab.CARDS },
+                            text = { Text(stringResource(R.string.tab_cards)) },
+                        )
+                        Tab(
+                            selected = tab == AppTab.WORDS,
+                            onClick = { tab = AppTab.WORDS },
+                            text = { Text(stringResource(R.string.tab_words)) },
+                        )
+                    }
                 }
-            }
-        },
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-        ) {
-            when (tab) {
-                AppTab.BRIDGE -> LiveBridgeScreen(
-                    caption = spoken,
-                    pack = pack,
-                    speakerStatus = speaker.status,
-                    onReplay = { spoken?.let { speak(it) } },
-                )
-                AppTab.CARDS -> QuickCardsScreen(
-                    phrases = phrases,
-                    pack = pack,
-                    onSpeak = speak,
-                )
-                AppTab.WORDS -> WordChipsPanel(pack = pack)
+            },
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            ) {
+                when (tab) {
+                    AppTab.BRIDGE -> LiveBridgeScreen(
+                        caption = spoken,
+                        pack = pack,
+                        speakerStatus = speaker.status,
+                        onReplay = { spoken?.let { speak(it) } },
+                    )
+                    AppTab.CARDS -> QuickCardsScreen(
+                        phrases = phrases,
+                        pack = pack,
+                        onSpeak = speak,
+                    )
+                    AppTab.WORDS -> WordChipsPanel(pack = pack)
+                }
             }
         }
     }
 }
+
 
 /**
  * One chip per language pack, labelled in its own script so a Tamil speaker can find
