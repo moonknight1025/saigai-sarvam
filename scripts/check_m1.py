@@ -39,6 +39,7 @@ LOCALES = {
     "hi": (RES / "values-hi" / "strings.xml", re.compile(r"[\u0900-\u097F]"), "Devanagari"),
     "kn": (RES / "values-kn" / "strings.xml", re.compile(r"[\u0C80-\u0CFF]"), "Kannada"),
     "te": (RES / "values-te" / "strings.xml", re.compile(r"[\u0C00-\u0C7F]"), "Telugu"),
+    "ml": (RES / "values-ml" / "strings.xml", re.compile(r"[\u0D00-\u0D7F]"), "Malayalam"),
 }
 MANIFEST = ROOT / "app" / "src" / "main" / "AndroidManifest.xml"
 KOTLIN_DIR = ROOT / "app" / "src" / "main" / "java"

@@ -22,8 +22,8 @@ class LanguagePackTest {
 
         val ids = packs.map { it.id }
         assertEquals("pack ids must be unique", ids.size, ids.toSet().size)
-        assertEquals("M5 ships five languages", 5, packs.size)
-        assertEquals(listOf("ta", "en", "hi", "kn", "te"), ids)
+        assertEquals("M5 ships six packs including Malayalam", 6, packs.size)
+        assertEquals(listOf("ta", "en", "hi", "kn", "te", "ml"), ids)
     }
 
     @Test
@@ -54,6 +54,7 @@ class LanguagePackTest {
         assertFalse(byId.getValue("hi").reviewed)
         assertFalse(byId.getValue("kn").reviewed)
         assertFalse(byId.getValue("te").reviewed)
+        assertFalse(byId.getValue("ml").reviewed)
     }
 
     @Test

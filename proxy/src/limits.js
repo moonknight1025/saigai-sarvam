@@ -26,7 +26,7 @@ export const LIMITS = {
 // cannot spend credits on a model we have not evaluated for this app.
 export const ALLOWED_MODELS = new Set(['sarvam-105b', 'sarvam-105b-conversations']);
 
-// Language codes with a shipped pack (M5: Tamil, English, Hindi, Kannada, Telugu).
+// Language codes with a shipped pack (M5: Tamil, English, Hindi, Kannada, Telugu, Malayalam).
 // Others are refused until a pack exists, so a typo cannot spend credits on a
 // language we cannot display.
 export const ALLOWED_LANGUAGES = new Set([
@@ -35,4 +35,5 @@ export const ALLOWED_LANGUAGES = new Set([
   'hi-IN',
   'kn-IN',
   'te-IN',
+  'ml-IN',
 ]);

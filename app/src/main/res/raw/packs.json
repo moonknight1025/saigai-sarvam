@@ -38,6 +38,13 @@
       "label": "తెలుగు",
       "speaker": "bindu_te_customer",
       "reviewed": false
+    },
+    {
+      "id": "ml",
+      "code": "ml-IN",
+      "label": "മലയാളം",
+      "speaker": "nimisha_ml_companion",
+      "reviewed": false
     }
   ]
 }
