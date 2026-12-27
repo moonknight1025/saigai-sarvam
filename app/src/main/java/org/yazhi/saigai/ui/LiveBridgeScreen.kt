@@ -41,6 +41,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -98,6 +99,11 @@ fun LiveBridgeScreen(
     var showRecorder by remember { mutableStateOf(false) }
     var recognised by remember { mutableStateOf<String?>(null) }
 
+    // The collector started once, so it would keep the callback (and therefore the
+    // language pack) captured at start-up: showing a sign after switching to English
+    // still spoke Tamil. rememberUpdatedState makes it call the latest lambda.
+    val currentOnRecognisedSign by rememberUpdatedState(onRecognisedSign)
+
     LaunchedEffect(signRecognizer, cameraGranted) {
         if (!cameraGranted) return@LaunchedEffect
         snapshotFlow { handTracker.hands.firstOrNull()?.points }
@@ -108,7 +114,7 @@ fun LiveBridgeScreen(
                 )
                 if (label != null) {
                     recognised = label
-                    onRecognisedSign(label)
+                    currentOnRecognisedSign(label)
                 }
             }
     }

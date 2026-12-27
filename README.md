@@ -1,10 +1,10 @@
 # Saigai (சைகை)
 
-An offline, on-device Android bridge that turns isolated Indian Sign Language (ISL) gestures into spoken Tamil and English, and turns the hearing person's speech back into large Tamil/English captions. Built for hospital and bank counters in Tamil Nadu towns where interpreters are absent and indoor mobile data is unreliable.
+An Android app for a Deaf person at a hospital or bank counter where no interpreter exists. The Deaf person gets Tamil (or Hindi, Kannada, Telugu, English) out loud; the staff member's speech comes back as large captions.
 
-- **Scope:** v1.0 MVP, 20 high-priority hospital/bank/emergency/general phrases, Android only.
-- **Non-goals:** continuous ISL grammar, iOS/desktop/web, medical or legal advice.
-- **Offline where it matters:** Quick Cards, the camera and hand tracking all work in airplane mode, because every card ships with pre-synthesized audio. The hearing person's speech goes to Sarvam through **our own proxy** — the app holds no API key. The boundary is written down in [`docs/decisions/DESIGN_NOTE_v1.1.md`](docs/decisions/DESIGN_NOTE_v1.1.md), which supersedes the v1.0 "100% on-device" clause.
+- **Android only.** No iOS, no web, no continuous ISL grammar.
+- **Not** a certified interpreter and **not** a medical or legal tool.
+- **Offline where it matters:** Quick Cards, the camera and hand tracking run in airplane mode because all card audio is bundled. The staff member's speech goes to Sarvam through **our own proxy** — the app holds no API key. See [`docs/decisions/DESIGN_NOTE_v1.1.md`](docs/decisions/DESIGN_NOTE_v1.1.md).
 
 The contract everything else follows is the frozen design doc: [`docs/decisions/DESIGN_DOC_B1.md`](docs/decisions/DESIGN_DOC_B1.md). Live status is [`CONTEXT.md`](CONTEXT.md); the doc index is [`docs/README.md`](docs/README.md).
 
@@ -17,6 +17,75 @@ The contract everything else follows is the frozen design doc: [`docs/decisions/
 
 The two sections are kept apart deliberately so a reviewer can tell what already existed
 from what was built between 26 and 29 December 2026.
+
+## What it does
+
+Four ways to get a message across, in the order they were built:
+
+| Feature | How it works |
+| --- | --- |
+| **Quick Cards** | 20 hospital/bank/emergency/general phrases. Tap a card, it speaks. Audio for all five languages is pre-generated with Sarvam Bulbul and bundled, so it works with the radio off. |
+| **Word chips** | Tap meanings (PAIN, HEAD, MEDICINE…). Sarvam 105B composes one short sentence from them; **nothing is spoken until the user confirms**. |
+| **Staff speech** | Hold the mic. Saaras v4 transcribes, 105B shortens the reply, and the original transcript always stays visible. Any rewrite that changes a number or dose is thrown away. |
+| **Hand signs (prototype)** | 8 static signs from the on-device MediaPipe landmarks, nearest-neighbour with an "unknown" gate. Samples are recorded in-app. Not validated by ISL signers. |
+
+## Try it
+
+Prerequisites: **JDK 17**, **Android SDK 35** (build-tools 35.0.0), an arm64 Android phone with USB debugging.
+
+```bash
+git clone https://github.com/moonknight1025/saigai-sarvam.git
+cd saigai-sarvam
+
+export SAIGAI_JDK=/path/to/jdk-17          # Gradle 8.11 does not run on JDK 21+
+export ANDROID_HOME=/path/to/android-sdk
+
+python scripts/fetch_hand_model.py          # 7.8 MB MediaPipe model (git-ignored)
+python scripts/check_m1.py                  # static checks, no SDK needed
+./build-debug.sh                            # or build-debug.bat on Windows
+
+adb install -r app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+```
+
+First launch: grant **camera** (sign recognition + hand skeleton) and **microphone** (staff speech). The app points at the already-deployed proxy:
+
+```text
+https://saigai-proxy.saigai-hack.workers.dev
+```
+
+Override with `./gradlew :app:assembleDebug -PsaigaiProxyUrl=https://your-worker.workers.dev`. To run your own proxy, see [`proxy/README.md`](proxy/README.md) — it holds the Sarvam key as a Worker secret, so the key never reaches the APK.
+
+**Trying the sign feature:** with no samples recorded the screen says so. Tap *Record sign samples*, hold a sign steady, and capture ~10 samples per sign; recognition then runs live from the same landmark stream.
+
+## Sarvam products used, and where
+
+| Product | Model | Used for | Where in the code |
+| --- | --- | --- | --- |
+| **Bulbul** (text to speech) | `bulbul:v4-flash` | Every Quick Card, in 5 languages, pre-generated once and bundled; also speaks the confirmed word-chip sentence | `scripts/generate_card_audio.py`, `tts/PhraseSpeaker.kt`, `speech/WordSentenceClient.kt` |
+| **Saaras** (speech to text) | `saaras:v4` | The staff member's speech → transcript captions | `speech/StaffSpeechClient.kt` → proxy `/v1/stt` |
+| **Sarvam 105B** (chat) | `sarvam-105b-conversations` | Word chips → one sentence; simplifying the staff reply | `speech/WordSentenceClient.kt`, `speech/StaffSpeechClient.kt` → proxy `/v1/chat` |
+
+Sarvam is the whole language layer, not a single call: audio, transcription and sentence generation all come from it. The API key lives only in the Cloudflare Worker (`wrangler secret`), with rate limits, size limits and a daily cap in [`proxy/src/limits.js`](proxy/src/limits.js).
+
+## Screenshots
+
+| Bridge (Tamil) | Quick Cards (Hindi) |
+| --- | --- |
+| ![Bridge in Tamil](docs/screenshots/bridge-tamil.jpg) | ![Quick Cards in Hindi](docs/screenshots/cards-hindi.jpg) |
+
+| Word chips (Kannada) | Sign recorder (Tamil) |
+| --- | --- |
+| ![Word chips in Kannada](docs/screenshots/words-kannada.jpg) | ![Sign sample recorder](docs/screenshots/sign-recorder.jpg) |
+
+All four are from a physical **Samsung S20 FE (SM-G781B, Android 13)**, not a mockup.
+
+## Limits — read these before trusting it
+
+1. **Hindi, Kannada and Telugu are unreviewed.** They were written during the hackathon and have never been read by a native speaker; the app labels unreviewed packs on screen. Tamil wording is still pending the original M0 review.
+2. **Signs are an unvalidated prototype.** Eight static shapes, nearest-neighbour on raw landmarks. Signs that differ by *movement* will collapse into another class. No ISL signer has checked them.
+3. **The number guard checks numbers, not meaning.** It refuses a rewrite that changes a figure ("500 mg"); in testing the model still added a clause that was only implied. The original transcript is always shown for that reason.
+4. **The proxy caps are approximate.** They are KV counters, eventually consistent under concurrency.
+5. **No iOS, no web, no continuous ISL grammar**, and no medical or legal advice.
 
 ## Existing before the hackathon
 
