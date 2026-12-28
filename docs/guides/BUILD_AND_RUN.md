@@ -78,12 +78,14 @@ $ANDROID_HOME/build-tools/35.0.0/aapt2 dump badging app/build/outputs/apk/debug/
 
 ## Sign samples (hackathon M6)
 
-The APK ships a baseline of 33 samples for three signs in
-`app/src/main/assets/signs.json` (`have-fever`, `have-pain-here`, `thank-you`).
+The APK ships a baseline of 52 samples for five signs in
+`app/src/main/assets/signs.json` (`have-fever`, `have-pain-here`, `thank-you`,
+`where-atm`, `help-urgently`). The other three (`need-medicine`, `need-doctor`,
+`withdraw-money`) have no samples yet.
 Why no external ISL dataset is used: [`../decisions/DESIGN_NOTE_sign_data.md`](../decisions/DESIGN_NOTE_sign_data.md).
 
 ```bash
-python scripts/eval_signs.py        # leave-one-out accuracy + gate margins (33/33 expected)
+python scripts/eval_signs.py        # leave-one-out accuracy + gate margins (52/52 expected; check the overlap line)
 ```
 
 To grow the baseline:

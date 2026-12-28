@@ -44,6 +44,16 @@ build on `06b878e` + the sign baseline; all five Indian languages shipped):
 - `python scripts/eval_signs.py`: leave-one-out 33/33 for the 3 baselined signs;
   nearest other-sign MSE 0.0393 vs gate 0.02; dataset decision recorded in
   [`docs/decisions/DESIGN_NOTE_sign_data.md`](docs/decisions/DESIGN_NOTE_sign_data.md).
+- Later on 2026-12-28 the user recorded 19 more samples on the S20 FE
+  (`where-atm` 10, `help-urgently` 9), merged into `assets/signs.json` →
+  **52 samples / 5 of 8 signs**. Fresh install checked on device: Recorder shows
+  PAIN 11, ATM 10, HELP 9, Tamil strings, camera preview visible above the panel,
+  0 crashes. Eval: leave-one-out 52/52, but `where-atm` and `have-pain-here`
+  overlap (closest pair MSE 0.0045 < 0.02 gate; 57 cross-class pairs under the
+  gate), and HELP sample 43 is 0.016 from a PAIN sample — the gate no longer
+  guarantees "unknown" around those signs. Kept and documented; still unfixed
+  feature-level issue: wrist-relative features drop hand position. Remaining
+  unsampled signs: `need-medicine`, `need-doctor`, `withdraw-money`.
 
 - **Sign-recognition language fix verified on device by the user**: after
   switching the output language, a recognised sign (baseline PAIN/FEVER/
@@ -51,10 +61,10 @@ build on `06b878e` + the sign baseline; all five Indian languages shipped):
   language packs on 2026-12-28, with the app still alive and no new
   crash/ANR in `logcat -b crash` / `am_crash`.
 
-Still not device-confirmed: the other 5 signs' samples (`files/signs.json`
-still holds the 33 recorded samples for the 3 baselined signs), and any
-native-speaker review of hi/kn/te/ml. `M7` submission and the public release
-link remain open.
+Still not device-confirmed: live recognition of the two new signs (`where-atm`,
+`help-urgently`) with a hand in front of the camera — only the recorder counts
+were checked on device — and any native-speaker review of hi/kn/te/ml. `M7`
+submission and the public release link remain open.
 
 > **Milestone numbering, hackathon fork.** This file describes the *inherited*
 > plan (M0–M5: M2 = sign recognition, M3 = STT). The hackathon effort in

@@ -57,10 +57,11 @@ Hold **பேச அழுத்திப் பிடி / Hold to Speak** and 
 
 ## 1:35–1:50 — Hand signs (prototype)
 
-The APK ships a baseline of 33 samples for three signs (PAIN, FEVER, THANK_YOU), so
-a fresh install already recognises these. Hold one of the three signs steadily in
-front of the camera for about a second — the sign row names it and speaks it in the
-selected language.
+The APK ships a baseline of 52 samples for five signs (PAIN, FEVER, THANK_YOU, ATM,
+HELP), so a fresh install already recognises these. Hold one of the five signs
+steadily in front of the camera for about a second — the sign row names it and
+speaks it in the selected language. (ATM and PAIN are close in feature space — if
+the demo hand drifts, prefer THANK_YOU or FEVER.)
 
 > "Static signs are recognised on-device from the same hand landmarks the
 > skeleton draws — three ship with the app, the other five can be recorded in the
