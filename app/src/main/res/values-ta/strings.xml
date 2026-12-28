@@ -29,7 +29,7 @@
     <string name="hand_model_missing">கை மாதிரிக் கோப்பு இணைக்கப்படவில்லை (assets/hand_landmarker.task).</string>
     <string name="hand_failed">கை கண்காணிப்பு கிடைக்கவில்லை.</string>
     <string name="hand_idle">கேமரா அணைக்கப்பட்டுள்ளது.</string>
-    <string name="hand_classifier_pending">சைகை மொழிச் சொல் அறிதலுக்குப் பயிற்சி பெற்ற மாதிரி தேவை (M2). இப்போது விரைவு அட்டைகளைப் பயன்படுத்துங்கள்.</string>
+    <string name="hand_sign_prototype">சைகை அறிதல் சாதனத்திலேயே இயங்குகிறது; இது ஒரு முன்மாதிரி, ISL சரிபார்ப்பு இன்னும் இல்லை.</string>
     <string name="replay">மீண்டும் கேட்க</string>
     <string name="hold_to_speak">பேச அழுத்திப் பிடி</string>
 

@@ -29,7 +29,7 @@
     <string name="hand_model_missing">Hand model not bundled (assets/hand_landmarker.task).</string>
     <string name="hand_failed">Hand tracking is unavailable.</string>
     <string name="hand_idle">Camera is off.</string>
-    <string name="hand_classifier_pending">ISL phrase recognition needs the trained model (M2). Use Quick Cards for now.</string>
+    <string name="hand_sign_prototype">Sign recognition runs on-device; it is a prototype and not ISL-validated.</string>
     <string name="replay">Replay</string>
     <string name="hold_to_speak">Hold to Speak</string>
 

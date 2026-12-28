@@ -515,7 +515,7 @@ private fun TrackingStrip(
             }
 
             Text(
-                text = stringResource(R.string.hand_classifier_pending),
+                text = stringResource(R.string.hand_sign_prototype),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

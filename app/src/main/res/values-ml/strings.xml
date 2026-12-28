@@ -24,7 +24,7 @@
     <string name="hand_model_missing">കൈ മോഡൽ ഉൾപ്പെടുത്തിയിട്ടില്ല (assets/hand_landmarker.task).</string>
     <string name="hand_failed">കൈ കണ്ടെത്തൽ ലഭ്യമല്ല.</string>
     <string name="hand_idle">ക്യാമറ ഓഫ് ആണ്.</string>
-    <string name="hand_classifier_pending">ISL വാക്യം തിരിച്ചറിയാൻ പരിശീലിപ്പിച്ച മോഡൽ വേണം (M2). ഇപ്പോൾ ദ്രുത കാർഡുകൾ ഉപയോഗിക്കുക.</string>
+    <string name="hand_sign_prototype">ആംഗ്യ തിരിച്ചറിയൽ ഉപകരണത്തിൽത്തന്നെ പ്രവർത്തിക്കുന്നു; ഇത് ഒരു പ്രോട്ടോടൈപ്പാണ്, ISL സാക്ഷ്യപ്പെടുത്തിയിട്ടില്ല.</string>
     <string name="replay">വീണ്ടും കേൾക്കുക</string>
     <string name="hold_to_speak">സംസാരിക്കാൻ അമർത്തിപ്പിടിക്കുക</string>
     <string name="staff_speech_title">ജീവനക്കാരന്റെ സംസാരം</string>

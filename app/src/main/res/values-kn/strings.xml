@@ -24,7 +24,7 @@
     <string name="hand_model_missing">ಕೈ ಮಾದರಿ ಸೇರಿಸಲಾಗಿಲ್ಲ (assets/hand_landmarker.task).</string>
     <string name="hand_failed">ಕೈ ಗುರುತಿಸುವಿಕೆ ಲಭ್ಯವಿಲ್ಲ.</string>
     <string name="hand_idle">ಕ್ಯಾಮರಾ ಆಫ್ ಇದೆ.</string>
-    <string name="hand_classifier_pending">ISL ವಾಕ್ಯ ಗುರುತಿಸಲು ತರಬೇತಿ ಪಡೆದ ಮಾದರಿ ಬೇಕು (M2). ಸದ್ಯ ತ್ವರಿತ ಕಾರ್ಡ್ ಬಳಸಿ.</string>
+    <string name="hand_sign_prototype">ಸನ್ನೆ ಗುರುತಿಸುವಿಕೆ ಸಾಧನದಲ್ಲೇ ನಡೆಯುತ್ತದೆ; ಇದು ಪ್ರೋಟೋಟೈಪ್ ಮತ್ತು ISL ಮಾನ್ಯತೆ ಪಡೆದಿಲ್ಲ.</string>
     <string name="replay">ಮತ್ತೆ ಕೇಳಿ</string>
     <string name="hold_to_speak">ಮಾತನಾಡಲು ಒತ್ತಿ ಹಿಡಿಯಿರಿ</string>
     <string name="staff_speech_title">ಸಿಬ್ಬಂದಿಯ ಮಾತು</string>

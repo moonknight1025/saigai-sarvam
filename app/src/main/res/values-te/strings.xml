@@ -24,7 +24,7 @@
     <string name="hand_model_missing">చేయి మాడల్ చేర్చలేదు (assets/hand_landmarker.task).</string>
     <string name="hand_failed">చేయి గుర్తింపు అందుబాటులో లేదు.</string>
     <string name="hand_idle">కెమెరా ఆఫ్‌లో ఉంది.</string>
-    <string name="hand_classifier_pending">ISL వాక్య గుర్తింపుకు శిక్షణ పొందిన మాడల్ కావాలి (M2). ఇప్పుడు త్వరిత కార్డులు వాడండి.</string>
+    <string name="hand_sign_prototype">సంజ్ఞ గుర్తింపు పరికరంలోనే నడుస్తుంది; ఇది ప్రోటోటైప్ మాత్రమే, ISL ధృవీకరణ లేదు.</string>
     <string name="replay">మళ్లీ వినండి</string>
     <string name="hold_to_speak">మాట్లాడటానికి నొక్కి పట్టుకోండి</string>
     <string name="staff_speech_title">సిబ్బంది మాట</string>

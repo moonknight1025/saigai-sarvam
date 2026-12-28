@@ -24,7 +24,7 @@
     <string name="hand_model_missing">हाथ का मॉडल शामिल नहीं है (assets/hand_landmarker.task)।</string>
     <string name="hand_failed">हाथ की पहचान उपलब्ध नहीं है।</string>
     <string name="hand_idle">कैमरा बंद है।</string>
-    <string name="hand_classifier_pending">ISL वाक्यांश पहचान के लिए प्रशिक्षित मॉडल चाहिए (M2)। अभी क्विक कार्ड इस्तेमाल करें।</string>
+    <string name="hand_sign_prototype">सांकेतिक भाषा पहचान डिवाइस पर ही चलती है; यह एक प्रोटोटाइप है और ISL से सत्यापित नहीं है।</string>
     <string name="replay">फिर सुनें</string>
     <string name="hold_to_speak">बोलने के लिए दबाए रखें</string>
     <string name="staff_speech_title">कर्मचारी की बात</string>
