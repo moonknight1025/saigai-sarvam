@@ -2,7 +2,7 @@
   "version": 1,
   "default": "en",
   "review_status": "pending-native-review",
-  "review_note": "Tamil and English wording is inherited from M0 and still pending ISL + native review. Hindi, Kannada and Telugu text was added during the hackathon and is UNREVIEWED by native speakers.",
+  "review_note": "English and Tamil wording were reviewed (Tamil reviewed by a native speaker, 2026-12-28). Hindi, Kannada, Telugu and Malayalam text was added during the hackathon and is UNREVIEWED by native speakers. ISL gesture shapes remain unvalidated.",
   "packs": [
     {
       "id": "en",
@@ -16,7 +16,7 @@
       "code": "ta-IN",
       "label": "தமிழ்",
       "speaker": "nila_ta_customer",
-      "reviewed": false
+      "reviewed": true
     },
     {
       "id": "hi",

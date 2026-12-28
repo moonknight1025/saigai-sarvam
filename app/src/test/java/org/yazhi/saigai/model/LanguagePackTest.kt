@@ -50,7 +50,8 @@ class LanguagePackTest {
         // speaker. If this test starts failing, someone marked a translation reviewed
         // without the review happening.
         assertTrue(byId.getValue("en").reviewed)
-        assertFalse(byId.getValue("ta").reviewed)
+        // Tamil wording was reviewed by a native speaker on 2026-12-28.
+        assertTrue(byId.getValue("ta").reviewed)
         assertFalse(byId.getValue("hi").reviewed)
         assertFalse(byId.getValue("kn").reviewed)
         assertFalse(byId.getValue("te").reviewed)

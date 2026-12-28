@@ -21,6 +21,7 @@ Run on the physical **SM-G781B (S20 FE, Android 13)** on 2026-12-27, not an emul
 Re-checked on the same device on 2026-12-28 (fresh uninstall/reinstall of the debug
 build on `06b878e` + the sign baseline; all five Indian languages shipped):
 
+- **Live site published:** <https://moonknight1025.github.io/saigai-sarvam/> (GitHub Pages from `docs/`, HTTP 200, screenshots served). Linked from README.
 - **Release published:** [Saigai 0.2.0 — hackathon build](https://github.com/moonknight1025/saigai-sarvam/releases/tag/v0.2.0-hackathon)
   with `saigai-0.2.0-hackathon-arm64-debug.apk` (56.5 MB, versionCode 2,
   SHA-256 `04c48e2d…499bb34b4d`); release page HTTP 200 and asset download
@@ -96,7 +97,7 @@ are done; the 2-minute demo video is still to record.
 
 | Milestone | State | Evidence or gap |
 | --- | --- | --- |
-| M0 — Scope and dataset readiness | **open** | 20-phrase shortlist drafted in `app/src/main/res/raw/phrases.json` with `review_status: pending-isl-and-tamil-native-review`. No ISL or native-Tamil sign-off, no data-collection protocol, no starter dataset. |
+| M0 — Scope and dataset readiness | **partly done** | 20-phrase shortlist in `app/src/main/res/raw/phrases.json` (`review_status: pending-isl-review`). Tamil wording reviewed by a native speaker (2026-12-28); English reviewed. ISL sign-shape review still open. |
 | M1 — Android app and Quick Cards foundation | **built, device-verification pending** | `python scripts/check_m1.py` passes; `./gradlew :app:assembleDebug` produced per-ABI APKs (arm64 51.8 MB, `org.yazhi.saigai` 0.1.0-m1) and `./gradlew :app:lintDebug` reports 0 errors, 7 dependency-pin warnings and 1 autoboxing notice. APK badging as of the hackathon build shows **CAMERA and INTERNET** (INTERNET added in v1.1 for the proxy only — see [`docs/decisions/DESIGN_NOTE_v1.1.md`](docs/decisions/DESIGN_NOTE_v1.1.md)), `ACCESS_NETWORK_STATE` stripped, camera feature not required. |
 | M2 — On-device sign recognition | **input stage built, classifier blocked** | Live CameraX preview + camera flip run on an Android 15 x86_64 emulator. MediaPipe Hand Landmarker (bundled `hand_landmarker.task`, CPU delegate) initialises and analyses frames. **No phrase classifier exists**: it requires the M0 dataset, which has not been collected or ISL-reviewed, so no gesture is mapped to a phrase. See "M2 partial" below. |
 | M3 — Speech-to-text | **open** | Mic button is a disabled placeholder; no STT engine, no `RECORD_AUDIO` permission. |

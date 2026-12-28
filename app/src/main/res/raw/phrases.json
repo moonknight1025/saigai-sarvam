@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "review_status": "pending-isl-and-tamil-native-review",
-  "review_note": "hi/kn/te added during the hackathon; unreviewed by native speakers.",
+  "review_status": "pending-isl-review",
+  "review_note": "Tamil wording reviewed by a native speaker (2026-12-28); hi/kn/te/ml added during the hackathon and unreviewed. ISL gesture shapes are still pending review.",
   "phrases": [
     {
       "id": "need-doctor",
