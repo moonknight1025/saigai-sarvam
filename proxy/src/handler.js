@@ -365,14 +365,16 @@ async function handleDocParse(request, env, fetchImpl) {
     return fail(415, 'document_type_not_allowed', [...ALLOWED_DOC_TYPES].join(', '));
   }
 
+  // Optional: a slip's language is the counter's, not the reader's. Without a
+  // hint Sarvam Vision reads it as Indic (its default).
   const language_code = form.get('language_code');
-  if (!ALLOWED_LANGUAGES.has(language_code)) {
+  if (language_code !== null && !ALLOWED_LANGUAGES.has(language_code)) {
     return fail(400, 'language_not_allowed', [...ALLOWED_LANGUAGES].join(', '));
   }
 
   const upstreamForm = new FormData();
   upstreamForm.set('model', DOC_MODEL);
-  upstreamForm.set('language', language_code);
+  if (language_code !== null) upstreamForm.set('language', language_code);
   upstreamForm.set('output_format', 'json');
   upstreamForm.set('file', file, file.name || (type === 'application/pdf' ? 'slip.pdf' : 'slip.jpg'));
 
@@ -483,7 +485,9 @@ async function handleTranslate(request, env, fetchImpl) {
   if (input.length > LIMITS.maxTranslateChars) {
     return fail(413, 'text_too_long', `Translate accepts at most ${LIMITS.maxTranslateChars} characters.`);
   }
-  if (!ALLOWED_LANGUAGES.has(source_language_code)) {
+  // 'auto' lets Mayura detect the source, for text read off a slip whose
+  // language the app cannot know. The target must still be a shipped pack.
+  if (source_language_code !== 'auto' && !ALLOWED_LANGUAGES.has(source_language_code)) {
     return fail(400, 'language_not_allowed', [...ALLOWED_LANGUAGES].join(', '));
   }
   if (!ALLOWED_LANGUAGES.has(target_language_code)) {

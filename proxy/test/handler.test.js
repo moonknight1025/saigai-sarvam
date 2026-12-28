@@ -647,3 +647,34 @@ test('extractDocText does not repeat nested text and caps the length', async () 
   assert.equal(long.text.length, 10);
   assert.equal(long.truncated, true);
 });
+
+test('translate accepts auto source detection but never an auto target', async () => {
+  const fetchImpl = recordingFetch(
+    () => new Response(JSON.stringify({ translated_text: 'காலை 1 மாத்திரை', source_language_code: 'en-IN' }), { status: 200 }),
+  );
+  const ok = await run(
+    postJson('/v1/translate', { input: '1 tablet in the morning', source_language_code: 'auto', target_language_code: 'ta-IN' }),
+    makeEnv(),
+    { fetchImpl },
+  );
+  assert.equal(ok.status, 200);
+  assert.equal(JSON.parse(fetchImpl.calls[0].init.body).source_language_code, 'auto');
+
+  const bad = await run(
+    postJson('/v1/translate', { input: 'x', source_language_code: 'en-IN', target_language_code: 'auto' }),
+    makeEnv(),
+    { fetchImpl },
+  );
+  assert.equal((await bad.json()).error, 'language_not_allowed');
+});
+
+test('doc parse without a language hint leaves Sarvam Vision on its default', async () => {
+  const fetchImpl = recordingFetch(
+    () => new Response(JSON.stringify({ job_id: JOB, status: 'pending' }), { status: 201 }),
+  );
+  const form = new FormData();
+  form.set('file', new File([new Uint8Array([1])], 'slip.png', { type: 'image/png' }));
+  const response = await run(req('/v1/doc/parse', { method: 'POST', body: form }), makeEnv(), { fetchImpl });
+  assert.equal(response.status, 200);
+  assert.equal(fetchImpl.calls[0].init.body.get('language'), null);
+});
