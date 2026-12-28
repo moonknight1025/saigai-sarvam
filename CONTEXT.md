@@ -71,10 +71,14 @@ build on `06b878e` + the sign baseline; all five Indian languages shipped):
   one of four live checks of "pain, medicine" scored 0.81 and was correctly
   dropped (fail-closed); the retry passed — the now-and-then "try again" is real
   behaviour, not a crashed path. Token Factory fallback still mock-only (105B was
-  healthy). **Not verified on the physical S20 FE for 0.4.0** — the phone was
-  locked with a secure bouncer at test time. Version bumped to 0.4.0-hackathon
-  (versionCode 5); release v0.4.0-hackathon published (SHA-256 `bdd09fec…2212d6`);
-  README + live page updated.
+  healthy). **Physically verified on the S20 FE after unlock:** installed 0.4.0
+  over 0.3.1; Tamil **Read a slip** picked a pushed prescription photo → Sarvam
+  Vision parsed it → Mayura translated to Tamil with `28-12-2026` and `500`
+  preserved (number guard passed), original English shown, check-staff note
+  shown; Tamil word chips with the Prism gate produced "வலிக்கு மருந்து தேவை."
+  and "பேசு" started MediaPlayer and completed; 0 app crashes. Version bumped to
+  0.4.0-hackathon (versionCode 5); release v0.4.0-hackathon published (SHA-256
+  `bdd09fec…2212d6`); README + live page updated.
 - **0.3.1 physically verified on the S20 FE** (2026-12-28): installed over 0.2.0,
   launched in English; all five new chips (বাংলা, मराठी, ગુજરાતી, ਪੰਜਾਬੀ, ଓଡ଼ିଆ)
   render their scripts, UI strings and unreviewed banner; Odia word chips composed
