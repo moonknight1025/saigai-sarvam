@@ -23,6 +23,9 @@ enum class Failure {
     OFFLINE,
     REFUSED,
     SERVER,
+
+    /** Sarvam Prism was not confident the generated sentence kept the chosen meaning. */
+    MEANING_CHECK,
 }
 
 /** Why a rewrite was not shown. The transcript is always shown regardless. */
@@ -32,6 +35,9 @@ enum class SimplifyNote {
 
     /** The rewrite lost, changed or invented a number, so it was discarded. */
     NUMBERS_CHANGED,
+
+    /** Sarvam Prism was not confident the rewrite kept the original meaning. */
+    MEANING_CHANGED,
 }
 
 sealed interface SpeechState {
@@ -53,6 +59,8 @@ sealed interface SpeechState {
  * Invariants:
  *  - the transcript is always kept and shown, whatever happens to the rewrite;
  *  - the rewrite is dropped if [ReplySimplifier.preservesNumbers] fails;
+ *  - the rewrite is also dropped unless Sarvam Prism is confident it kept the
+ *    meaning; if that check cannot run, the rewrite is dropped too (fail closed);
  *  - audio lives only in memory (no file is ever opened);
  *  - recording stops itself at [MAX_SECONDS], Sarvam's REST limit.
  */
@@ -147,6 +155,10 @@ class StaffSpeechClient(
                 raw.isBlank() -> Simplified(null, SimplifyNote.SKIPPED)
                 !ReplySimplifier.preservesNumbers(transcript, raw) ->
                     Simplified(null, SimplifyNote.NUMBERS_CHANGED)
+                // Numbers are checked first because that needs no network. Prism then
+                // catches what the number guard cannot: "after food" -> "before food".
+                !client.checkMeaning(ReplySimplifier.CHECK_REWRITE, transcript, raw) ->
+                    Simplified(null, SimplifyNote.MEANING_CHANGED)
                 else -> Simplified(raw, null)
             }
         } catch (error: Exception) {

@@ -213,6 +213,8 @@ fun LiveBridgeScreen(
             )
 
             StaffSpeechPanel(pack = pack)
+
+            SlipReaderPanel(pack = pack)
         }
 
     }

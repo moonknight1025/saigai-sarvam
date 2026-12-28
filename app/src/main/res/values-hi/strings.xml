@@ -75,4 +75,18 @@
     <string name="sign_done">हो गया</string>
     <string name="sign_recognised">संकेत: %1$s</string>
     <string name="sign_train_needed">अभी कोई संकेत नमूना नहीं है। संकेत पहचानने के लिए कुछ रिकॉर्ड करें।</string>
+
+    <!-- Hackathon: Prism meaning check and slip reader (Document AI). Draft: needs native review. -->
+    <string name="staff_simplify_meaning">दोबारा लिखने में अर्थ बदल गया हो सकता है, इसलिए मूल पाठ दिखाया गया है।</string>
+    <string name="words_check_failed">वाक्य में कुछ ऐसा जुड़ गया जो आपने नहीं चुना था, इसलिए उसे इस्तेमाल नहीं किया गया। फिर कोशिश करें।</string>
+    <string name="slip_title">पर्ची पढ़ें</string>
+    <string name="slip_notice">पर्चे, फ़ॉर्म या रसीद की फ़ोटो चुनें। सिर्फ़ वही फ़ोटो हमारे प्रॉक्सी से Sarvam को भेजी जाती है।</string>
+    <string name="slip_pick">फ़ोटो चुनें</string>
+    <string name="slip_reading">पर्ची पढ़ी जा रही है…</string>
+    <string name="slip_original">पर्ची पर लिखा है</string>
+    <string name="slip_translated">आपकी भाषा में</string>
+    <string name="slip_translate_skipped">अनुवाद में कोई संख्या बदल गई या पर्ची बहुत लंबी थी, इसलिए सिर्फ़ मूल पाठ दिखाया गया है।</string>
+    <string name="slip_check_staff">मशीन ने पढ़ा है। हर खुराक और रकम कर्मचारी से पक्की करें।</string>
+    <string name="slip_failed">पर्ची नहीं पढ़ी जा सकी। साफ़ फ़ोटो के साथ फिर कोशिश करें।</string>
+    <string name="slip_empty">पर्ची पर कोई पाठ नहीं मिला।</string>
 </resources>

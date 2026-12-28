@@ -73,4 +73,18 @@
     <string name="sign_done">ਪੂਰਾ</string>
     <string name="sign_recognised">ਦਸਤਖ਼ਤ: %1$s</string>
     <string name="sign_train_needed">ਹਾਲੇ ਤੱਕ ਕੋਈ ਸੰਕੇਤ ਨਮੂਨੇ ਨਹੀਂ ਮਿਲੇ ਹਨ। ਲੱਛਣਾਂ ਨੂੰ ਪਛਾਣਨ ਲਈ ਕੁਝ ਰਿਕਾਰਡ ਕਰੋ।</string>
+
+    <!-- Hackathon: Prism meaning check and slip reader (Document AI). Draft: needs native review. -->
+    <string name="staff_simplify_meaning">ਸੌਖਾ ਕਰਦਿਆਂ ਅਰਥ ਬਦਲ ਗਿਆ ਹੋ ਸਕਦਾ ਹੈ, ਇਸ ਲਈ ਮੂਲ ਲਿਖਤ ਦਿਖਾਈ ਗਈ ਹੈ।</string>
+    <string name="words_check_failed">ਵਾਕ ਵਿੱਚ ਕੁਝ ਅਜਿਹਾ ਜੁੜ ਗਿਆ ਜੋ ਤੁਸੀਂ ਨਹੀਂ ਚੁਣਿਆ ਸੀ, ਇਸ ਲਈ ਉਹ ਵਰਤਿਆ ਨਹੀਂ ਗਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="slip_title">ਪਰਚੀ ਪੜ੍ਹੋ</string>
+    <string name="slip_notice">ਦਵਾਈ ਦੀ ਪਰਚੀ, ਫ਼ਾਰਮ ਜਾਂ ਰਸੀਦ ਦੀ ਫ਼ੋਟੋ ਚੁਣੋ। ਸਿਰਫ਼ ਉਹੀ ਫ਼ੋਟੋ ਸਾਡੇ ਪ੍ਰੌਕਸੀ ਰਾਹੀਂ Sarvam ਨੂੰ ਭੇਜੀ ਜਾਂਦੀ ਹੈ।</string>
+    <string name="slip_pick">ਫ਼ੋਟੋ ਚੁਣੋ</string>
+    <string name="slip_reading">ਪਰਚੀ ਪੜ੍ਹੀ ਜਾ ਰਹੀ ਹੈ…</string>
+    <string name="slip_original">ਪਰਚੀ ਉੱਤੇ ਲਿਖਿਆ</string>
+    <string name="slip_translated">ਤੁਹਾਡੀ ਭਾਸ਼ਾ ਵਿੱਚ</string>
+    <string name="slip_translate_skipped">ਅਨੁਵਾਦ ਵਿੱਚ ਕੋਈ ਨੰਬਰ ਬਦਲ ਗਿਆ ਜਾਂ ਪਰਚੀ ਬਹੁਤ ਲੰਮੀ ਸੀ, ਇਸ ਲਈ ਸਿਰਫ਼ ਮੂਲ ਲਿਖਤ ਦਿਖਾਈ ਗਈ ਹੈ।</string>
+    <string name="slip_check_staff">ਮਸ਼ੀਨ ਨੇ ਪੜ੍ਹਿਆ ਹੈ। ਹਰ ਖ਼ੁਰਾਕ ਅਤੇ ਰਕਮ ਸਟਾਫ਼ ਤੋਂ ਪੱਕੀ ਕਰੋ।</string>
+    <string name="slip_failed">ਪਰਚੀ ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਸਾਫ਼ ਫ਼ੋਟੋ ਨਾਲ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="slip_empty">ਪਰਚੀ ਉੱਤੇ ਕੋਈ ਲਿਖਤ ਨਹੀਂ ਮਿਲੀ।</string>
 </resources>

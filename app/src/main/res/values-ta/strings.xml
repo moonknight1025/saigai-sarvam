@@ -90,4 +90,18 @@
     <string name="sign_done">முடிந்தது</string>
     <string name="sign_recognised">சைகை: %1$s</string>
     <string name="sign_train_needed">இன்னும் சைகை மாதிரிகள் இல்லை. சைகைகளை அறிய சிலவற்றைப் பதிவு செய்யுங்கள்.</string>
+
+    <!-- Hackathon: Prism meaning check and slip reader (Document AI). Draft: needs native review. -->
+    <string name="staff_simplify_meaning">சுருக்கியதில் பொருள் மாறியிருக்கலாம்; அதனால் அசல் உரை காட்டப்படுகிறது.</string>
+    <string name="words_check_failed">நீங்கள் தேர்ந்தெடுக்காத ஒன்று வாக்கியத்தில் சேர்ந்ததால் அது பயன்படுத்தப்படவில்லை. மீண்டும் முயலுங்கள்.</string>
+    <string name="slip_title">சீட்டைப் படி</string>
+    <string name="slip_notice">மருந்துச் சீட்டு, படிவம் அல்லது ரசீதின் படத்தைத் தேர்ந்தெடுங்கள். அந்தப் படம் மட்டுமே எங்கள் proxy வழியாக Sarvam-க்கு அனுப்பப்படும்.</string>
+    <string name="slip_pick">படத்தைத் தேர்ந்தெடு</string>
+    <string name="slip_reading">சீட்டைப் படிக்கிறது…</string>
+    <string name="slip_original">சீட்டில் உள்ளது</string>
+    <string name="slip_translated">உங்கள் மொழியில்</string>
+    <string name="slip_translate_skipped">மொழிபெயர்ப்பில் எண் மாறியதாலோ சீட்டு நீளமாக இருந்ததாலோ அசல் உரை மட்டும் காட்டப்படுகிறது.</string>
+    <string name="slip_check_staff">இயந்திரம் படித்தது. ஒவ்வொரு மருந்தளவையும் தொகையையும் பணியாளரிடம் உறுதிசெய்யுங்கள்.</string>
+    <string name="slip_failed">சீட்டைப் படிக்க முடியவில்லை. தெளிவான படத்துடன் மீண்டும் முயலுங்கள்.</string>
+    <string name="slip_empty">சீட்டில் எழுத்து எதுவும் கிடைக்கவில்லை.</string>
 </resources>

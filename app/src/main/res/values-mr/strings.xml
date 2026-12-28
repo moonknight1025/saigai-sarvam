@@ -73,4 +73,18 @@
     <string name="sign_done">पूर्ण</string>
     <string name="sign_recognised">स्वाक्षरी: %1$s</string>
     <string name="sign_train_needed">अजून कोणतेही लक्षण नमुने नाहीत. लक्षणे ओळखण्यासाठी काही नोंदवून ठेवा.</string>
+
+    <!-- Hackathon: Prism meaning check and slip reader (Document AI). Draft: needs native review. -->
+    <string name="staff_simplify_meaning">सोपे करताना अर्थ बदलला असू शकतो, म्हणून मूळ मजकूर दाखवला आहे.</string>
+    <string name="words_check_failed">तुम्ही न निवडलेले काहीतरी वाक्यात आले, म्हणून ते वापरले नाही. पुन्हा प्रयत्न करा.</string>
+    <string name="slip_title">चिठ्ठी वाचा</string>
+    <string name="slip_notice">औषधाची चिठ्ठी, अर्ज किंवा पावतीचा फोटो निवडा. फक्त तोच फोटो आमच्या प्रॉक्सीद्वारे Sarvam कडे पाठवला जातो.</string>
+    <string name="slip_pick">फोटो निवडा</string>
+    <string name="slip_reading">चिठ्ठी वाचत आहे…</string>
+    <string name="slip_original">चिठ्ठीवर लिहिलेले</string>
+    <string name="slip_translated">तुमच्या भाषेत</string>
+    <string name="slip_translate_skipped">भाषांतरात एखादी संख्या बदलली किंवा चिठ्ठी खूप लांब होती, म्हणून फक्त मूळ मजकूर दाखवला आहे.</string>
+    <string name="slip_check_staff">यंत्राने वाचलेले. प्रत्येक डोस आणि रक्कम कर्मचाऱ्यांकडून खात्री करून घ्या.</string>
+    <string name="slip_failed">चिठ्ठी वाचता आली नाही. स्पष्ट फोटोसह पुन्हा प्रयत्न करा.</string>
+    <string name="slip_empty">चिठ्ठीवर कोणताही मजकूर सापडला नाही.</string>
 </resources>

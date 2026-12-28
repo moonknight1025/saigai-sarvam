@@ -73,4 +73,18 @@
     <string name="sign_done">ସମ୍ପୂର୍ଣ୍ଣ</string>
     <string name="sign_recognised">ଚିହ୍ନ: %1$s</string>
     <string name="sign_train_needed">ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ସାଇନ୍ ନମୁନା ମିଳିନାହିଁ। ସଙ୍କେତଗୁଡ଼ିକୁ ଚିହ୍ନିବା ପାଇଁ କିଛି ରେକର୍ଡ କରନ୍ତୁ ।</string>
+
+    <!-- Hackathon: Prism meaning check and slip reader (Document AI). Draft: needs native review. -->
+    <string name="staff_simplify_meaning">ସରଳ କରିବା ସମୟରେ ଅର୍ଥ ବଦଳିଯାଇଥାଇପାରେ, ତେଣୁ ମୂଳ ଲେଖା ଦେଖାଯାଉଛି।</string>
+    <string name="words_check_failed">ଆପଣ ବାଛି ନଥିବା କିଛି ବାକ୍ୟରେ ଯୋଡ଼ି ହୋଇଗଲା, ତେଣୁ ତାହା ବ୍ୟବହାର ହେଲା ନାହିଁ। ପୁନର୍ବାର ଚେଷ୍ଟା କରନ୍ତୁ।</string>
+    <string name="slip_title">ଚିଟ୍ ପଢ଼ନ୍ତୁ</string>
+    <string name="slip_notice">ଔଷଧ ଚିଟ୍, ଫର୍ମ କିମ୍ବା ରସିଦର ଫଟୋ ବାଛନ୍ତୁ। କେବଳ ସେହି ଫଟୋ ଆମ ପ୍ରକ୍ସି ମାଧ୍ୟମରେ Sarvam ପାଖକୁ ପଠାଯାଏ।</string>
+    <string name="slip_pick">ଫଟୋ ବାଛନ୍ତୁ</string>
+    <string name="slip_reading">ଚିଟ୍ ପଢ଼ାଯାଉଛି…</string>
+    <string name="slip_original">ଚିଟ୍‌ରେ ଲେଖାଥିବା</string>
+    <string name="slip_translated">ଆପଣଙ୍କ ଭାଷାରେ</string>
+    <string name="slip_translate_skipped">ଅନୁବାଦରେ କୌଣସି ସଂଖ୍ୟା ବଦଳିଗଲା କିମ୍ବା ଚିଟ୍ ବହୁତ ଲମ୍ବା ଥିଲା, ତେଣୁ କେବଳ ମୂଳ ଲେଖା ଦେଖାଯାଉଛି।</string>
+    <string name="slip_check_staff">ଯନ୍ତ୍ର ପଢ଼ିଛି। ପ୍ରତ୍ୟେକ ମାତ୍ରା ଓ ରାଶି କର୍ମଚାରୀଙ୍କ ସହ ନିଶ୍ଚିତ କରନ୍ତୁ।</string>
+    <string name="slip_failed">ଚିଟ୍ ପଢ଼ାଯାଇପାରିଲା ନାହିଁ। ସ୍ପଷ୍ଟ ଫଟୋ ସହ ପୁନର୍ବାର ଚେଷ୍ଟା କରନ୍ତୁ।</string>
+    <string name="slip_empty">ଚିଟ୍‌ରେ କୌଣସି ଲେଖା ମିଳିଲା ନାହିଁ।</string>
 </resources>

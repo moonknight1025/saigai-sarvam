@@ -73,4 +73,18 @@
     <string name="sign_done">પૂર્ણ</string>
     <string name="sign_recognised">હસ્તાક્ષર: %1$s</string>
     <string name="sign_train_needed">હજુ સુધી કોઈ સાઇન નમૂના નથી. ચિહ્નોને ઓળખવા માટે કંઈક નોંધો.</string>
+
+    <!-- Hackathon: Prism meaning check and slip reader (Document AI). Draft: needs native review. -->
+    <string name="staff_simplify_meaning">સરળ બનાવતાં અર્થ બદલાયો હોઈ શકે, તેથી મૂળ લખાણ બતાવ્યું છે.</string>
+    <string name="words_check_failed">તમે ન પસંદ કરેલું કંઈક વાક્યમાં ઉમેરાયું, તેથી તે વાપર્યું નથી. ફરી પ્રયાસ કરો.</string>
+    <string name="slip_title">ચિઠ્ઠી વાંચો</string>
+    <string name="slip_notice">દવાની ચિઠ્ઠી, ફોર્મ કે રસીદનો ફોટો પસંદ કરો. ફક્ત એ ફોટો જ અમારા પ્રોક્સી દ્વારા Sarvam ને મોકલાય છે.</string>
+    <string name="slip_pick">ફોટો પસંદ કરો</string>
+    <string name="slip_reading">ચિઠ્ઠી વંચાઈ રહી છે…</string>
+    <string name="slip_original">ચિઠ્ઠીમાં લખેલું</string>
+    <string name="slip_translated">તમારી ભાષામાં</string>
+    <string name="slip_translate_skipped">અનુવાદમાં કોઈ સંખ્યા બદલાઈ અથવા ચિઠ્ઠી બહુ લાંબી હતી, તેથી ફક્ત મૂળ લખાણ બતાવ્યું છે.</string>
+    <string name="slip_check_staff">મશીને વાંચ્યું છે. દરેક ડોઝ અને રકમ કર્મચારી પાસે ચકાસી લો.</string>
+    <string name="slip_failed">ચિઠ્ઠી વાંચી શકાઈ નહીં. વધુ સ્પષ્ટ ફોટો સાથે ફરી પ્રયાસ કરો.</string>
+    <string name="slip_empty">ચિઠ્ઠીમાં કોઈ લખાણ મળ્યું નહીં.</string>
 </resources>

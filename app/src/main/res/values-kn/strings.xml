@@ -75,4 +75,18 @@
     <string name="sign_done">ಮುಗಿಯಿತು</string>
     <string name="sign_recognised">ಸಂಕೇತ: %1$s</string>
     <string name="sign_train_needed">ಇನ್ನೂ ಸಂಕೇತ ಮಾದರಿಗಳಿಲ್ಲ. ಸಂಕೇತ ಗುರುತಿಸಲು ಕೆಲವನ್ನು ರೆಕಾರ್ಡ್ ಮಾಡಿ.</string>
+
+    <!-- Hackathon: Prism meaning check and slip reader (Document AI). Draft: needs native review. -->
+    <string name="staff_simplify_meaning">ಸರಳಗೊಳಿಸುವಾಗ ಅರ್ಥ ಬದಲಾಗಿರಬಹುದು, ಆದ್ದರಿಂದ ಮೂಲ ಪಠ್ಯ ತೋರಿಸಲಾಗಿದೆ.</string>
+    <string name="words_check_failed">ನೀವು ಆಯ್ಕೆ ಮಾಡದ ಏನೋ ವಾಕ್ಯಕ್ಕೆ ಸೇರಿತು, ಆದ್ದರಿಂದ ಅದನ್ನು ಬಳಸಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="slip_title">ಚೀಟಿ ಓದಿ</string>
+    <string name="slip_notice">ಔಷಧ ಚೀಟಿ, ಅರ್ಜಿ ಅಥವಾ ರಸೀದಿಯ ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ. ಆ ಫೋಟೋ ಮಾತ್ರ ನಮ್ಮ ಪ್ರಾಕ್ಸಿ ಮೂಲಕ Sarvam ಗೆ ಹೋಗುತ್ತದೆ.</string>
+    <string name="slip_pick">ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ</string>
+    <string name="slip_reading">ಚೀಟಿ ಓದಲಾಗುತ್ತಿದೆ…</string>
+    <string name="slip_original">ಚೀಟಿಯಲ್ಲಿರುವುದು</string>
+    <string name="slip_translated">ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ</string>
+    <string name="slip_translate_skipped">ಅನುವಾದದಲ್ಲಿ ಸಂಖ್ಯೆ ಬದಲಾಯಿತು ಅಥವಾ ಚೀಟಿ ತುಂಬಾ ಉದ್ದವಿತ್ತು, ಆದ್ದರಿಂದ ಮೂಲ ಪಠ್ಯ ಮಾತ್ರ ತೋರಿಸಲಾಗಿದೆ.</string>
+    <string name="slip_check_staff">ಯಂತ್ರ ಓದಿದ್ದು. ಪ್ರತಿ ಡೋಸ್ ಮತ್ತು ಮೊತ್ತವನ್ನು ಸಿಬ್ಬಂದಿಯೊಂದಿಗೆ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.</string>
+    <string name="slip_failed">ಚೀಟಿ ಓದಲಾಗಲಿಲ್ಲ. ಸ್ಪಷ್ಟ ಫೋಟೋದೊಂದಿಗೆ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="slip_empty">ಚೀಟಿಯಲ್ಲಿ ಯಾವುದೇ ಪಠ್ಯ ಸಿಗಲಿಲ್ಲ.</string>
 </resources>

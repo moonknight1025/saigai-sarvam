@@ -75,4 +75,18 @@
     <string name="sign_done">పూర్తయింది</string>
     <string name="sign_recognised">సంజ్ఞ: %1$s</string>
     <string name="sign_train_needed">ఇంకా సంజ్ఞ నమూనాలు లేవు. సంజ్ఞలు గుర్తించడానికి కొన్ని రికార్డ్ చేయండి.</string>
+
+    <!-- Hackathon: Prism meaning check and slip reader (Document AI). Draft: needs native review. -->
+    <string name="staff_simplify_meaning">సరళం చేసేటప్పుడు అర్థం మారి ఉండవచ్చు, అందుకే అసలు పాఠ్యం చూపబడింది.</string>
+    <string name="words_check_failed">మీరు ఎంచుకోనిది వాక్యంలో చేరింది, అందుకే దాన్ని వాడలేదు. మళ్లీ ప్రయత్నించండి.</string>
+    <string name="slip_title">చీటీ చదవండి</string>
+    <string name="slip_notice">మందుల చీటీ, ఫారం లేదా రసీదు ఫోటోను ఎంచుకోండి. ఆ ఫోటో మాత్రమే మా ప్రాక్సీ ద్వారా Sarvam కు వెళ్తుంది.</string>
+    <string name="slip_pick">ఫోటో ఎంచుకోండి</string>
+    <string name="slip_reading">చీటీ చదువుతోంది…</string>
+    <string name="slip_original">చీటీలో ఉన్నది</string>
+    <string name="slip_translated">మీ భాషలో</string>
+    <string name="slip_translate_skipped">అనువాదంలో సంఖ్య మారింది లేదా చీటీ చాలా పొడవుగా ఉంది, అందుకే అసలు పాఠ్యం మాత్రమే చూపబడింది.</string>
+    <string name="slip_check_staff">యంత్రం చదివింది. ప్రతి మోతాదు, మొత్తాన్ని సిబ్బందితో నిర్ధారించుకోండి.</string>
+    <string name="slip_failed">చీటీని చదవలేకపోయాం. స్పష్టమైన ఫోటోతో మళ్లీ ప్రయత్నించండి.</string>
+    <string name="slip_empty">చీటీలో ఏ పాఠ్యమూ కనిపించలేదు.</string>
 </resources>

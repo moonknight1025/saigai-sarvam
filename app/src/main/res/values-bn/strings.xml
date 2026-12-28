@@ -73,4 +73,18 @@
     <string name="sign_done">সম্পন্ন</string>
     <string name="sign_recognised">চিহ্ন: %1$s</string>
     <string name="sign_train_needed">এখনও পর্যন্ত কোনও লক্ষণীয় নমুনা পাওয়া যায়নি। লক্ষণগুলি চিনতে সাহায্য করার জন্য কিছু লিখে রাখুন।</string>
+
+    <!-- Hackathon: Prism meaning check and slip reader (Document AI). Draft: needs native review. -->
+    <string name="staff_simplify_meaning">সহজ করতে গিয়ে অর্থ বদলে থাকতে পারে, তাই মূল লেখা দেখানো হয়েছে।</string>
+    <string name="words_check_failed">বাক্যে এমন কিছু যোগ হয়েছে যা আপনি বেছে নেননি, তাই সেটি ব্যবহার করা হয়নি। আবার চেষ্টা করুন।</string>
+    <string name="slip_title">স্লিপ পড়ুন</string>
+    <string name="slip_notice">প্রেসক্রিপশন, ফর্ম বা রসিদের ছবি বেছে নিন। শুধু সেই ছবিটিই আমাদের প্রক্সির মাধ্যমে Sarvam-এ পাঠানো হয়।</string>
+    <string name="slip_pick">ছবি বেছে নিন</string>
+    <string name="slip_reading">স্লিপ পড়া হচ্ছে…</string>
+    <string name="slip_original">স্লিপে যা লেখা</string>
+    <string name="slip_translated">আপনার ভাষায়</string>
+    <string name="slip_translate_skipped">অনুবাদে কোনো সংখ্যা বদলে গেছে বা স্লিপটি খুব লম্বা, তাই শুধু মূল লেখা দেখানো হয়েছে।</string>
+    <string name="slip_check_staff">যন্ত্রে পড়া। প্রতিটি মাত্রা ও টাকার অঙ্ক কর্মীর কাছে মিলিয়ে নিন।</string>
+    <string name="slip_failed">স্লিপটি পড়া যায়নি। আরও পরিষ্কার ছবি দিয়ে আবার চেষ্টা করুন।</string>
+    <string name="slip_empty">স্লিপে কোনো লেখা পাওয়া যায়নি।</string>
 </resources>

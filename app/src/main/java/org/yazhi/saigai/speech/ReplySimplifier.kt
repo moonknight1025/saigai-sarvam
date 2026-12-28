@@ -10,6 +10,10 @@ package org.yazhi.saigai.speech
  */
 object ReplySimplifier {
 
+    /** Prism question kinds the proxy accepts on /v1/check. */
+    const val CHECK_REWRITE = "rewrite"
+    const val CHECK_CHIPS = "chips"
+
     private val NUMERIC = Regex("""\d+(?:[.,]\d+)?""")
     private val WHITESPACE = Regex("""\s+""")
 

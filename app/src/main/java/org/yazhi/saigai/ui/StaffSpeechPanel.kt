@@ -149,10 +149,10 @@ fun StaffSpeechPanel(pack: LanguagePack) {
                     } else {
                         Text(
                             text = stringResource(
-                                if (state.note == SimplifyNote.NUMBERS_CHANGED) {
-                                    R.string.staff_simplify_numbers
-                                } else {
-                                    R.string.staff_simplify_skipped
+                                when (state.note) {
+                                    SimplifyNote.NUMBERS_CHANGED -> R.string.staff_simplify_numbers
+                                    SimplifyNote.MEANING_CHANGED -> R.string.staff_simplify_meaning
+                                    else -> R.string.staff_simplify_skipped
                                 }
                             ),
                             style = MaterialTheme.typography.bodyMedium,
@@ -254,6 +254,7 @@ private fun Failure.messageRes(): Int = when (this) {
     Failure.NOTHING_RECORDED -> R.string.staff_fail_nothing
     Failure.EMPTY_TRANSCRIPT -> R.string.staff_fail_empty
     Failure.OFFLINE, Failure.REFUSED, Failure.SERVER -> R.string.staff_fail_network
+    Failure.MEANING_CHECK -> R.string.staff_simplify_meaning
 }
 
 private fun hasRecordAudioPermission(context: Context): Boolean =

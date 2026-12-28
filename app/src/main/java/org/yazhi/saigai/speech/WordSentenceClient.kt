@@ -28,7 +28,8 @@ sealed interface WordState {
  *
  * The brief is explicit: the user must confirm before Bulbul speaks. So composing
  * and speaking are separate calls — nothing is synthesized until [confirmAndSpeak],
- * and the confirmed sentence is the only thing sent to TTS.
+ * and the confirmed sentence is the only thing sent to TTS. Before the user even
+ * sees it, Sarvam Prism must agree the sentence says only the chosen meanings.
  */
 class WordSentenceClient(
     private val client: ProxyClient = ProxyClient(BuildConfig.PROXY_BASE_URL),
@@ -59,6 +60,16 @@ class WordSentenceClient(
                 val english = ReplySimplifier.normalise(raw)
                 if (english.isBlank()) {
                     state = WordState.Failed(Failure.SERVER)
+                    return@launch
+                }
+                // Sarvam Prism checks the English sentence says only the chosen
+                // meanings, with no added claims, before it is translated or shown.
+                // A failed or unreachable check means the sentence is not used.
+                val faithful = withContext(Dispatchers.IO) {
+                    client.checkMeaning(ReplySimplifier.CHECK_CHIPS, meanings.joinToString(", "), english)
+                }
+                if (!faithful) {
+                    state = WordState.Failed(Failure.MEANING_CHECK)
                     return@launch
                 }
                 val sentence = if (languageCode == ENGLISH) {

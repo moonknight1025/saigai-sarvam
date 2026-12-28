@@ -24,6 +24,14 @@ class ProxyException(val kind: Kind, message: String) : Exception(message) {
     }
 }
 
+/** What one /v1/doc/result call reported: "pending", "completed" or "failed". */
+data class DocumentResult(
+    val status: String,
+    val text: String,
+    val partial: Boolean,
+    val truncated: Boolean,
+)
+
 /**
  * Minimal client for the Saigai proxy (M3).
  *
@@ -101,6 +109,77 @@ class ProxyClient(private val baseUrl: String) {
             }
             val body = readBody(connection)
             return JSONObject(body).optString("translated_text", "")
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    /**
+     * Sarvam Prism meaning check. [kind] is "rewrite" (staff speech) or "chips"
+     * (word-chip sentence); the question itself lives in the proxy. Returns true
+     * only when Prism is confident the [candidate] keeps the meaning of [source].
+     * Throws on any failure, and callers treat a throw as "not checked" — which
+     * means the generated text is not used.
+     */
+    fun checkMeaning(kind: String, source: String, candidate: String): Boolean {
+        val payload = JSONObject().apply {
+            put("kind", kind)
+            put("source", source)
+            put("candidate", candidate)
+        }.toString()
+        val body = postJson("/v1/check", payload)
+        val json = JSONObject(body)
+        if (!json.has("pass")) throw ProxyException(ProxyException.Kind.BAD_RESPONSE, "no_decision")
+        return json.getBoolean("pass")
+    }
+
+    /**
+     * Starts a Sarvam Vision read of one photo or PDF; returns the job id.
+     * [languageCode] is an optional hint; null leaves Sarvam Vision on Indic.
+     */
+    fun startDocumentRead(bytes: ByteArray, mimeType: String, languageCode: String?): String {
+        val boundary = "----saigai${System.nanoTime()}"
+        val filename = if (mimeType == "application/pdf") "slip.pdf" else "slip.jpg"
+        val connection = open("/v1/doc/parse")
+        try {
+            connection.setRequestProperty("content-type", "multipart/form-data; boundary=$boundary")
+            connection.doOutput = true
+            connection.outputStream.use { out ->
+                if (languageCode != null) writeField(out, boundary, "language_code", languageCode)
+                writeFile(out, boundary, "file", filename, mimeType, bytes)
+                out.write("--$boundary--\r\n".toByteArray(Charsets.US_ASCII))
+                out.flush()
+            }
+            val jobId = JSONObject(readBody(connection)).optString("job_id", "")
+            if (jobId.isBlank()) throw ProxyException(ProxyException.Kind.BAD_RESPONSE, "no_job")
+            return jobId
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    /** One wait for a document read. The proxy itself waits up to ~12 s per call. */
+    fun documentResult(jobId: String): DocumentResult {
+        val body = postJson("/v1/doc/result", JSONObject().put("job_id", jobId).toString())
+        val json = JSONObject(body)
+        return DocumentResult(
+            status = json.optString("status", "pending"),
+            text = json.optString("text", ""),
+            partial = json.optBoolean("partial", false),
+            truncated = json.optBoolean("truncated", false),
+        )
+    }
+
+    private fun postJson(path: String, payload: String): String {
+        val connection = open(path)
+        try {
+            connection.setRequestProperty("content-type", "application/json")
+            connection.doOutput = true
+            connection.outputStream.use { out ->
+                out.write(payload.toByteArray(Charsets.UTF_8))
+                out.flush()
+            }
+            return readBody(connection)
         } finally {
             connection.disconnect()
         }

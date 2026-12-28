@@ -157,6 +157,7 @@ fun WordChipsPanel(pack: LanguagePack) {
                     text = stringResource(
                         when (state.kind) {
                             Failure.OFFLINE, Failure.REFUSED, Failure.SERVER -> R.string.staff_fail_network
+                            Failure.MEANING_CHECK -> R.string.words_check_failed
                             else -> R.string.words_failed
                         }
                     ),
