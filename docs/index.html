@@ -115,7 +115,7 @@
         <h1>Sign in, <span>speech out.</span> Speech in, <span>captions out.</span></h1>
         <p class="lead">Saigai (சைகை) is an Android bridge for a Deaf person at a hospital or bank counter where no interpreter is present. Quick Cards, word chips and hand signs are spoken out loud in the selected language; the counter staff's speech comes back as large captions.</p>
         <div class="cta">
-          <a class="btn primary" href="https://github.com/moonknight1025/saigai-sarvam/releases/download/v0.3.1-hackathon/saigai-0.3.1-hackathon-arm64-debug.apk">Download the APK (60 MB)</a>
+          <a class="btn primary" href="https://github.com/moonknight1025/saigai-sarvam/releases/download/v0.4.0-hackathon/saigai-0.4.0-hackathon-arm64-debug.apk">Download the APK (60 MB)</a>
           <a class="btn ghost" href="https://github.com/moonknight1025/saigai-sarvam">Source on GitHub</a>
         </div>
         <ul class="chips">
@@ -149,6 +149,10 @@
           <p>Hold the mic. Saaras v4 transcribes, 105B shortens the reply, and the original transcript always stays visible. Any rewrite that changes a number or dose is discarded.</p>
         </div>
         <div class="card">
+          <h3>Read a slip</h3>
+          <p>Pick a photo of a prescription, form or receipt. Sarvam Vision (Document AI) reads it, Mayura translates it into your language, and the same number guard applies. The machine-read original always stays on screen.</p>
+        </div>
+        <div class="card">
           <h3>Hand signs (prototype)</h3>
           <p>MediaPipe Hand Landmarker runs on the camera stream on-device. A nearest-neighbour classifier over 42 normalised landmarks names a sign and speaks it in the selected language. 5 of 8 signs ship a 52-sample baseline; the rest can be recorded in the app.</p>
         </div>
@@ -175,7 +179,10 @@
           <tr><td><strong>Bulbul</strong> (text to speech)</td><td><code>bulbul:v4-flash</code></td><td>Every Quick Card in 11 packs, pre-generated once and bundled (220 clips); also speaks the confirmed word-chip sentence in the selected language.</td></tr>
           <tr><td><strong>Saaras</strong> (speech to text)</td><td><code>saaras:v4</code></td><td>The counter staff member's speech → transcript captions.</td></tr>
           <tr><td><strong>Sarvam 105B</strong> (chat)</td><td><code>sarvam-105b-conversations</code></td><td>Word chips → one English sentence; simplifying the staff reply with a number guard.</td></tr>
-          <tr><td><strong>Mayura</strong> (translate)</td><td><code>mayura:v1</code></td><td>The word-chip sentence → translated into the selected Indian language (all 10), with the same number guard.</td></tr>
+          <tr><td><strong>Mayura</strong> (translate)</td><td><code>mayura:v1</code></td><td>The word-chip sentence and slip text → translated into the selected Indian language (all 10), with the same number guard.</td></tr>
+          <tr><td><strong>Sarvam Prism</strong> (decisions)</td><td><code>sarvam-prism</code></td><td>Second guard after the number check: a staff rewrite or word-chip sentence is shown only if Prism says (p &ge; 0.9) that it kept the meaning and added nothing.</td></tr>
+          <tr><td><strong>Document AI</strong> (Sarvam Vision)</td><td><code>sarvam-vision-v1</code></td><td>Read a slip: photo → text in reading order → Mayura translation.</td></tr>
+          <tr><td><strong>Token Factory</strong> (open weights)</td><td><code>gemma4</code></td><td>Fallback for word chips and staff rewrites when 105B is overloaded or down, chosen by the proxy only.</td></tr>
         </tbody>
       </table>
     </section>
@@ -201,16 +208,16 @@
       <h2>Install in a minute</h2>
       <p class="sub">No build needed. Debug-signed APK, tested on a Samsung S20 FE (Android 13) and an Android 15 emulator.</p>
       <pre>1. On an arm64 Android phone, open:
-   https://github.com/moonknight1025/saigai-sarvam/releases/download/v0.3.1-hackathon/saigai-0.3.1-hackathon-arm64-debug.apk
+   https://github.com/moonknight1025/saigai-sarvam/releases/download/v0.4.0-hackathon/saigai-0.4.0-hackathon-arm64-debug.apk
 2. Allow "install unknown apps" when prompted.
 3. First launch: grant camera (signs) and microphone (staff speech).</pre>
-      <p class="sub">SHA-256 <code>727a04c8342b06786d43a48964f1d82a03bbdb7f7d8a55aa1934d42f6da2d4d3</code> · build from source and check commands in the <a href="https://github.com/moonknight1025/saigai-sarvam#readme">README</a>.</p>
+      <p class="sub">SHA-256 <code>bdd09feca2a4fed27b2288ea99b90ba87a49b9a0d2c440d8d04b8ba1402212d6</code> · build from source and check commands in the <a href="https://github.com/moonknight1025/saigai-sarvam#readme">README</a>.</p>
     </section>
   </main>
 
   <footer class="site">
     Forked from <a href="https://github.com/PREETHI2107/Saigai">PREETHI2107/Saigai</a> and extended for the Sarvam AI Year-End Hackathon 2026 (Open Initiative). ·
-    <a href="https://github.com/moonknight1025/saigai-sarvam/releases/tag/v0.3.1-hackathon">Release v0.3.1-hackathon</a> ·
+    <a href="https://github.com/moonknight1025/saigai-sarvam/releases/tag/v0.4.0-hackathon">Release v0.4.0-hackathon</a> ·
     <a href="https://github.com/moonknight1025/saigai-sarvam/blob/main/CONTEXT.md">Current state</a>
   </footer>
 </div>

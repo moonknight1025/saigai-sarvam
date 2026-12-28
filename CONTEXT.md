@@ -54,6 +54,27 @@ build on `06b878e` + the sign baseline; all five Indian languages shipped):
   `#0B3D91`, amber waves removed, adaptive foreground/background, monochrome and
   the API 24-25 `mipmap-anydpi` fallbacks all rewritten. Verified on the S20 FE
   App info screen (new icon shown); README icon re-rendered from the new shapes.
+- **0.4.0 — Prism, Vision, slip reader (applied from Valav/Claude patch, 28 Dec):**
+  5 commits applied cleanly (`git am`): proxy `/v1/check` (Sarvam Prism, fixed
+  questions, pass ≥ 0.9, fail closed), `/v1/chat` Token Factory `gemma4` fallback
+  on 429/5xx/unreachable, `/v1/doc/parse` + `/v1/doc/result` (Sarvam Vision
+  `sarvam-vision-v1`), `/v1/translate` accepts `auto` source and optional OCR
+  language hint; app adds SlipReader/SlipReaderPanel + Prism gates on staff
+  rewrite and word chips, 12 new strings × 11 locales, SlipTextTest. Proxy
+  redeployed (version 71e26305). Gates: proxy 38 tests, `check_m1.py` OK, 46 JVM
+  tests, lint 0 errors / 8 pin warnings. **Live-checked via deployed proxy:**
+  translate `auto` → Tamil 200; `/v1/check` rewrite + chips 200 (p 0.968 / 0.942);
+  `/v1/doc/parse` → `/v1/doc/result` completed on a test prescription image with
+  text in order. **Emulator (Android 15 x86_64):** Read a slip panel picked a
+  pushed photo → parsed text + "Machine-read…" note shown; word chips with Prism
+  produced "I need medicine for the pain." on retry. **Prism is nondeterministic:**
+  one of four live checks of "pain, medicine" scored 0.81 and was correctly
+  dropped (fail-closed); the retry passed — the now-and-then "try again" is real
+  behaviour, not a crashed path. Token Factory fallback still mock-only (105B was
+  healthy). **Not verified on the physical S20 FE for 0.4.0** — the phone was
+  locked with a secure bouncer at test time. Version bumped to 0.4.0-hackathon
+  (versionCode 5); release v0.4.0-hackathon published (SHA-256 `bdd09fec…2212d6`);
+  README + live page updated.
 - **0.3.1 physically verified on the S20 FE** (2026-12-28): installed over 0.2.0,
   launched in English; all five new chips (বাংলা, मराठी, ગુજરાતી, ਪੰਜਾਬੀ, ଓଡ଼ିଆ)
   render their scripts, UI strings and unreviewed banner; Odia word chips composed
