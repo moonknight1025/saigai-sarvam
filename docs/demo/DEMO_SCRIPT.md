@@ -64,7 +64,7 @@ selected language.
 
 > "Static signs are recognised on-device from the same hand landmarks the
 > skeleton draws — three ship with the app, the other five can be recorded in the
-> recorder dialog. This is a prototype: it uses hand shape only, and no ISL signer
+> recorder under the preview. This is a prototype: it uses hand shape only, and no ISL signer
 > has validated these signs yet."
 
 ## 1:50–2:00 — Languages and close

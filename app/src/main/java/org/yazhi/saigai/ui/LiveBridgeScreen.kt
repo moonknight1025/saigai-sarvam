@@ -103,6 +103,9 @@ fun LiveBridgeScreen(
     // language pack) captured at start-up: showing a sign after switching to English
     // still spoke Tamil. rememberUpdatedState makes it call the latest lambda.
     val currentOnRecognisedSign by rememberUpdatedState(onRecognisedSign)
+    // While recording, a held hand should not trigger the classifier's caption/audio
+    // with a guessed label — the same staleness trap as the language closure above.
+    val recorderOpen by rememberUpdatedState(showRecorder)
 
     LaunchedEffect(signRecognizer, cameraGranted) {
         if (!cameraGranted) return@LaunchedEffect
@@ -114,7 +117,7 @@ fun LiveBridgeScreen(
                 )
                 if (label != null) {
                     recognised = label
-                    currentOnRecognisedSign(label)
+                    if (!recorderOpen) currentOnRecognisedSign(label)
                 }
             }
     }
@@ -133,11 +136,18 @@ fun LiveBridgeScreen(
         askedOnce = true
     }
 
+    val scrollState = rememberScrollState()
+    // Opening the recorder replaces the lower cards; scroll back to the top so the
+    // camera preview (220dp) and the panel sit in view together.
+    LaunchedEffect(showRecorder) {
+        if (showRecorder) scrollState.scrollTo(0)
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp, vertical = 12.dp)
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         CameraPanel(
@@ -164,43 +174,46 @@ fun LiveBridgeScreen(
             onOpenSettings = { context.openAppSettings() },
         )
 
-        TrackingStrip(
-            tracker = handTracker,
-            cameraGranted = cameraGranted,
-            speakerStatus = speakerStatus,
-        )
-
-        SignRecognitionRow(
-            recognised = recognised,
-            sampleCount = signRecognizer.counts().values.sum(),
-            pack = pack,
-            canRecord = cameraGranted,
-            onRecord = { showRecorder = true },
-        )
-
         if (showRecorder) {
-            SignRecorderDialog(
+            // Inline under the preview, not a modal dialog: the user must see the
+            // camera feed while holding the sign. TrackingStrip is hidden here so
+            // the preview and the whole panel (chips, Capture, Export, Done) fit
+            // on one screen without scrolling the camera out of view.
+            SignRecorderPanel(
                 tracker = handTracker,
                 store = signStore,
                 signIds = SIGN_PHRASE_IDS,
                 labels = { id -> SIGN_LABELS[id] ?: id },
-                languageCode = pack.code,
                 onSamplesChanged = { sampleVersion += 1 },
                 onDismiss = { showRecorder = false },
             )
+        } else {
+            TrackingStrip(
+                tracker = handTracker,
+                cameraGranted = cameraGranted,
+                speakerStatus = speakerStatus,
+            )
+
+            SignRecognitionRow(
+                recognised = recognised,
+                sampleCount = signRecognizer.counts().values.sum(),
+                pack = pack,
+                canRecord = cameraGranted,
+                onRecord = { showRecorder = true },
+            )
+
+            CaptionSurface(
+                caption = caption,
+                pack = pack,
+            )
+
+            OutputActions(
+                canReplay = caption != null,
+                onReplay = onReplay,
+            )
+
+            StaffSpeechPanel(pack = pack)
         }
-
-        CaptionSurface(
-            caption = caption,
-            pack = pack,
-        )
-
-        OutputActions(
-            canReplay = caption != null,
-            onReplay = onReplay,
-        )
-
-        StaffSpeechPanel(pack = pack)
 
     }
 }

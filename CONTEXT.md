@@ -25,11 +25,18 @@ build on `06b878e` + the sign baseline; all five Indian languages shipped):
   PAIN (12/11/10 across `have-fever`/`have-pain-here`/`thank-you`) with no
   `files/signs.json` present, and the sign row reports `Sign: —` rather than
   "train needed".
-- Recorder dialog is localised in Tamil; **Export recordings** opens the Android
+- Recorder panel is localised in Tamil; **Export recordings** opens the Android
   share chooser. First attempt crashed with
   `Calling startActivity() from outside of an Activity context` — the localised
   context is not an Activity; fixed with `FLAG_ACTIVITY_NEW_TASK`, re-tested on
   device (chooser opens, 0 crashes after the fix).
+- The recorder used to be a modal `AlertDialog` that dimmed and covered the camera
+  preview, so the user could not see the hand while positioning a sign. It is now
+  an inline panel under the preview (`ui/SignRecorderPanel.kt`); while it is open
+  the tracking strip, caption and staff-speech cards are hidden so the preview and
+  the whole panel (chips, Capture, Clear, Export) fit on one screen, and the
+  classifier is muted so a held hand cannot fire a guessed label mid-recording.
+  Verified on the S20 FE: live preview stays visible with Capture enabled.
 - Dedupe: pushing the same samples into app storage alongside the baselined
   copy keeps the count at 11 (no double counting).
 - APK permissions (aapt2, `arm64-v8a` debug): `CAMERA`, `RECORD_AUDIO`,
