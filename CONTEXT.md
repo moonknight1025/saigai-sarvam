@@ -54,6 +54,12 @@ build on `06b878e` + the sign baseline; all five Indian languages shipped):
   `#0B3D91`, amber waves removed, adaptive foreground/background, monochrome and
   the API 24-25 `mipmap-anydpi` fallbacks all rewritten. Verified on the S20 FE
   App info screen (new icon shown); README icon re-rendered from the new shapes.
+- **Release 0.3.0 published:** [v0.3.0-hackathon](https://github.com/moonknight1025/saigai-sarvam/releases/tag/v0.3.0-hackathon)
+  (`saigai-0.3.0-hackathon-arm64-debug.apk`, 60 MB, versionCode 3, SHA-256
+  `6e7e377b…d8da20380`). Verified on an Android 15 x86_64 emulator: launch, English
+  default, Bengali UI + unreviewed banner, word chips composed + Mayura-translated
+  ("ব্যথার জন্য ওষুধ প্রয়োজন।"), confirm→TTS path completes, 0 app crashes.
+  Physical S20 FE re-check of 0.3.0 still pending (phone was recording demos).
 - **2026-12-28 (later) — 11 packs + Mayura.** Added 5 Indian languages
   (Bengali `bn`, Marathi `mr`, Gujarati `gu`, Punjabi `pa`, Odia `od`) → 11 packs
   = 10 Indian languages + English; 220 bundled Bulbul clips (100 generated through
