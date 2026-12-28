@@ -1,6 +1,6 @@
 # Social posts, 28 and 29 December — Saigai demo and the Aram guards
 
-Status: draft (28 Dec 2026), for Yazhi Foundry to post
+Status: draft (28 Dec 2026), for Yazhi Foundry to post. Post 1 is Valav's own text.
 Scope: ten new posts for the last two days of the Sarvam AI Year-End Hackathon. Each
 approved post scores 4 points, at most 5 posts a day, and the daily count restarts at
 12 AM IST. **Posts and updates close at 12 AM IST on 30 Dec**, so 29 Dec is the last day.
@@ -24,44 +24,49 @@ Links:
 
 - Live page: <https://moonknight1025.github.io/saigai-sarvam/>
 - Repo: <https://github.com/moonknight1025/saigai-sarvam>
+- Latest APK: <https://github.com/moonknight1025/saigai-sarvam/releases/tag/v0.3.1-hackathon>
 - Demo video: `[DEMO VIDEO LINK]`
 
 ---
 
 ## 28 December (five posts)
 
-### 1. X — the demo
+### 1. LinkedIn — Valav's launch post (base voice for the rest)
 
 ```text
-Two minutes of Saigai (சைகை) on a real phone: a Deaf person at a hospital counter taps a card, it speaks Tamil from bundled Sarvam Bulbul audio, and the clerk's reply comes back as big captions via Saaras.
+Try Saigai (சைகை): a sign-to-speech bridge for hospital and bank counters 👐
 
-[DEMO VIDEO LINK]
+Built for the Sarvam AI Year-End Hackathon, Saigai is an Android app where Quick Cards, word chips and hand signs are spoken out loud, and the counter staff's speech comes back as large captions, in 10 Indian languages and English.
+
+Four Sarvam products are in the loop: Bulbul speaks, Saaras transcribes the staff's speech, 105B composes and simplifies with a number guard, and Mayura translates the word-chip sentence into your chosen Indian language.
+
+Quick Cards work in airplane mode, from 220 bundled audio clips. Staff speech captions and word-to-sentence need the network.
+
+Watch the two-minute demo: [DEMO VIDEO LINK]
+Try the APK: https://github.com/moonknight1025/saigai-sarvam/releases/tag/v0.3.1-hackathon
+Live page: https://moonknight1025.github.io/saigai-sarvam/
+Source: https://github.com/moonknight1025/saigai-sarvam
+
+Honest limits, all in the README: the signs are a prototype (5 of 8 baselined, not ISL-validated), and nine language packs are machine-drafted and marked unreviewed in the app.
+
+Feedback is very welcome, above all from ISL signers and native speakers.
+
+@SarvamAI @SarvamForDevs #SarvamYearEndHackathon
+```
+
+NOTES: Valav's own text, lightly polished (the demo link added). Post this one first; the rest follow its facts and tone.
+
+### 2. X — the demo
+
+```text
+Saigai (சைகை) on a real phone: tap a card at a hospital counter and it speaks Tamil from bundled Sarvam Bulbul audio, even in airplane mode. The clerk's reply comes back as big captions via Saaras.
+
+Demo: [DEMO VIDEO LINK]
 
 @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
 ```
 
 NOTES: Upload the video natively on X as well as linking it; native video gets more reach.
-
-### 2. LinkedIn — the demo, with the why
-
-```text
-No interpreter at the counter. That is the everyday reality for a Deaf person at a government hospital or bank in Tamil Nadu.
-
-Saigai (சைகை) is our Sarvam AI Year-End Hackathon build: an Android app that sits on the counter phone and carries the message both ways. Here is the two-minute demo, filmed on a Samsung S20 FE:
-
-[DEMO VIDEO LINK]
-
-What you will see:
-• Quick Cards speaking Tamil in airplane mode — 220 clips across 11 language packs, generated once with Sarvam Bulbul and bundled in the app.
-• Word chips (PAIN + MEDICINE) becoming one sentence with Sarvam 105B, translated by Mayura, spoken only after the user confirms.
-• The clerk's speech transcribed by Saaras v4 and shortened by 105B, with the original always on screen.
-
-What it is not: a certified interpreter, or a validated ISL recogniser. The README lists every limit.
-
-Live page: https://moonknight1025.github.io/saigai-sarvam/
-
-@SarvamAI @SarvamForDevs #SarvamYearEndHackathon #Accessibility #AndroidDev
-```
 
 ### 3. Instagram — reel
 
