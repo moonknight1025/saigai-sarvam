@@ -19,6 +19,19 @@ export const LIMITS = {
   maxTranslateChars: 1000,
   // Per-client burst control, per minute.
   perIpPerMinute: 20,
+  // Text accepted by /v1/check (Prism) across source + candidate.
+  maxCheckChars: 2000,
+  // Prism must say "same meaning" with at least this probability, or the
+  // generated text is not used. Sarvam's docs suggest 0.9 for automation.
+  checkPassProbability: 0.9,
+  // Image or PDF accepted by /v1/doc/parse. A phone photo of one slip, not a book.
+  maxDocBytes: 4 * 1024 * 1024,
+  // Text returned by /v1/doc/result; a slip, not a document dump.
+  maxDocTextChars: 4000,
+  // /v1/doc/result waits inside the Worker for the parse job, so the app makes
+  // few calls against the per-minute limit: this many status checks, this far apart.
+  docStatusPolls: 5,
+  docStatusIntervalMs: 3000,
   // Global cap per UTC day. 1,000 credits total is the whole budget, so this
   // leaves headroom for the audio that M2 generates once and bundles.
   dailyTotal: 300,
@@ -27,6 +40,21 @@ export const LIMITS = {
 // Chat models the proxy will forward. Anything else is refused so a client
 // cannot spend credits on a model we have not evaluated for this app.
 export const ALLOWED_MODELS = new Set(['sarvam-105b', 'sarvam-105b-conversations']);
+
+// Token Factory open-weight model used when 105B is overloaded or down. It is
+// never chosen by the client: the proxy falls back to it on a 429 or 5xx only,
+// so the app keeps working without spending credits on a model it picked itself.
+export const FALLBACK_MODEL = 'gemma4';
+
+// Prism model for /v1/check. The questions live in the proxy, not the app, so a
+// client cannot spend credits on arbitrary decision prompts.
+export const CHECK_MODEL = 'sarvam-prism';
+
+// Document AI model for /v1/doc/parse.
+export const DOC_MODEL = 'sarvam-vision-v1';
+
+// Upload types /v1/doc/parse forwards to Sarvam Vision.
+export const ALLOWED_DOC_TYPES = new Set(['image/jpeg', 'image/png', 'application/pdf']);
 
 // Language codes with a shipped pack (10 Indian languages + English).
 // Others are refused until a pack exists, so a typo cannot spend credits on a

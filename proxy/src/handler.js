@@ -6,10 +6,19 @@
 //  - If the KV usage binding is missing, requests fail CLOSED (503). A missing
 //    binding must not silently disable the daily cap.
 //  - Every response is JSON except a successful /v1/tts, which is audio bytes.
-//  - Four Sarvam products are proxied: Bulbul (tts), Saaras (stt), 105B (chat),
-//    Mayura Translate (translate).
+//  - Seven Sarvam products are proxied: Bulbul (tts), Saaras (stt), 105B (chat),
+//    Token Factory (chat fallback), Mayura Translate (translate), Prism (check)
+//    and Document AI / Sarvam Vision (doc).
 
-import { ALLOWED_LANGUAGES, ALLOWED_MODELS, LIMITS } from './limits.js';
+import {
+  ALLOWED_DOC_TYPES,
+  ALLOWED_LANGUAGES,
+  ALLOWED_MODELS,
+  CHECK_MODEL,
+  DOC_MODEL,
+  FALLBACK_MODEL,
+  LIMITS,
+} from './limits.js';
 
 const SARVAM_BASE = 'https://api.sarvam.ai';
 const KEY_HEADER = 'api-subscription-key';
@@ -224,18 +233,242 @@ async function handleChat(request, env, fetchImpl) {
   const requested = Number.isFinite(maxTokens) ? Math.floor(maxTokens) : LIMITS.maxOutputTokens;
   const cappedTokens = Math.max(1, Math.min(requested, LIMITS.maxOutputTokens));
 
-  const upstream = await fetchImpl(`${SARVAM_BASE}/v2/chat/completions`, {
-    method: 'POST',
-    headers: { [KEY_HEADER]: env.SARVAM_API_KEY, 'content-type': 'application/json' },
-    body: JSON.stringify({ model, messages, max_tokens: cappedTokens }),
-  });
+  const callChat = (chosen) =>
+    fetchImpl(`${SARVAM_BASE}/v2/chat/completions`, {
+      method: 'POST',
+      headers: { [KEY_HEADER]: env.SARVAM_API_KEY, 'content-type': 'application/json' },
+      body: JSON.stringify({ model: chosen, messages, max_tokens: cappedTokens }),
+    });
+
+  let usedModel = model;
+  let fallback = false;
+  let upstream;
+  try {
+    upstream = await callChat(model);
+  } catch {
+    upstream = undefined; // network failure reaching Sarvam: try the fallback
+  }
+
+  // 105B overloaded (429) or down (5xx, unreachable): retry once on an
+  // open-weight Token Factory model. A 4xx is a bad request, which the fallback
+  // would refuse too, so it is relayed as is.
+  if (!upstream || upstream.status === 429 || upstream.status >= 500) {
+    try {
+      const second = await callChat(FALLBACK_MODEL);
+      if (second.ok || !upstream) {
+        upstream = second;
+        usedModel = FALLBACK_MODEL;
+        fallback = true;
+      }
+    } catch {
+      if (!upstream) return fail(502, 'upstream_unreachable');
+    }
+  }
 
   if (!upstream.ok) return relayError(upstream);
 
   const data = await upstream.json();
   return json({
     content: data?.choices?.[0]?.message?.content ?? '',
-    model: data?.model ?? model,
+    model: data?.model ?? usedModel,
+    fallback,
+  });
+}
+
+// Prism questions. They are fixed here so the app can only ask about meaning,
+// never send its own decision prompt.
+const CHECK_QUESTIONS = {
+  rewrite: {
+    state: (source, candidate) => ({ original: source, rewrite: candidate }),
+    instructions:
+      'The rewrite is a simplified version of the original, which a hospital or bank ' +
+      'counter clerk said to a Deaf person. Does the rewrite keep the same meaning and ' +
+      'every instruction, number, dose, amount, date, time and name of the original, ' +
+      'without adding any advice, cause, warning or fact that the original does not contain?',
+  },
+  chips: {
+    state: (source, candidate) => ({ selected_meanings: source, sentence: candidate }),
+    instructions:
+      'A Deaf person chose the selected meanings to tell a counter clerk something. ' +
+      'Does the sentence say only those meanings, as a need or a request, without ' +
+      'adding details, greetings or advice, and without claiming that anything cures, ' +
+      'prevents, treats or guarantees an outcome?',
+  },
+};
+
+async function handleCheck(request, env, fetchImpl) {
+  const parsed = await readJson(request, LIMITS.maxJsonBytes);
+  if (parsed.tooBig) return fail(413, 'body_too_large', `Max ${LIMITS.maxJsonBytes} bytes.`);
+  if (parsed.invalid) return fail(400, 'invalid_json');
+
+  const { kind, source, candidate } = parsed.value ?? {};
+  const question = Object.hasOwn(CHECK_QUESTIONS, kind) ? CHECK_QUESTIONS[kind] : undefined;
+  if (!question) return fail(400, 'kind_not_allowed', Object.keys(CHECK_QUESTIONS).join(', '));
+  if (typeof source !== 'string' || source.trim() === '') return fail(400, 'source_required');
+  if (typeof candidate !== 'string' || candidate.trim() === '') return fail(400, 'candidate_required');
+  if (source.length + candidate.length > LIMITS.maxCheckChars) {
+    return fail(413, 'text_too_long', `Max ${LIMITS.maxCheckChars} characters in total.`);
+  }
+
+  const upstream = await fetchImpl(`${SARVAM_BASE}/v2/systemone`, {
+    method: 'POST',
+    headers: { [KEY_HEADER]: env.SARVAM_API_KEY, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: CHECK_MODEL,
+      state: question.state(source, candidate),
+      questions: {
+        same_meaning: { type: 'noul', instructions: question.instructions },
+      },
+    }),
+  });
+
+  if (!upstream.ok) return relayError(upstream);
+
+  const data = await upstream.json();
+  const probability = data?.answers?.same_meaning?.noul;
+  if (typeof probability !== 'number' || !Number.isFinite(probability)) {
+    return fail(502, 'upstream_no_decision');
+  }
+  return json({
+    pass: probability >= LIMITS.checkPassProbability,
+    probability,
+    threshold: LIMITS.checkPassProbability,
+    model: data?.model ?? CHECK_MODEL,
+  });
+}
+
+// --- Document AI (Sarvam Vision) ---------------------------------------------
+
+const DOC_BASE = `${SARVAM_BASE}/doc-ai/v1/job`;
+const JOB_ID = /^[A-Za-z0-9-]{8,64}$/;
+const DONE = new Set(['completed', 'partially_completed']);
+const FAILED = new Set(['failed', 'rejected']);
+
+async function handleDocParse(request, env, fetchImpl) {
+  const contentType = request.headers.get('content-type') ?? '';
+  if (!contentType.includes('multipart/form-data')) return fail(415, 'expected_multipart');
+
+  let form;
+  try {
+    form = await request.formData();
+  } catch {
+    return fail(400, 'invalid_multipart');
+  }
+
+  const file = form.get('file');
+  if (!(file instanceof File) || file.size === 0) return fail(400, 'file_required');
+  if (file.size > LIMITS.maxDocBytes) {
+    return fail(413, 'document_too_large', `Max ${LIMITS.maxDocBytes} bytes.`);
+  }
+  const type = (file.type || '').split(';')[0].trim().toLowerCase();
+  if (!ALLOWED_DOC_TYPES.has(type)) {
+    return fail(415, 'document_type_not_allowed', [...ALLOWED_DOC_TYPES].join(', '));
+  }
+
+  const language_code = form.get('language_code');
+  if (!ALLOWED_LANGUAGES.has(language_code)) {
+    return fail(400, 'language_not_allowed', [...ALLOWED_LANGUAGES].join(', '));
+  }
+
+  const upstreamForm = new FormData();
+  upstreamForm.set('model', DOC_MODEL);
+  upstreamForm.set('language', language_code);
+  upstreamForm.set('output_format', 'json');
+  upstreamForm.set('file', file, file.name || (type === 'application/pdf' ? 'slip.pdf' : 'slip.jpg'));
+
+  const upstream = await fetchImpl(`${DOC_BASE}/parse`, {
+    method: 'POST',
+    headers: { [KEY_HEADER]: env.SARVAM_API_KEY },
+    body: upstreamForm,
+  });
+
+  if (!upstream.ok) return relayError(upstream);
+
+  const data = await upstream.json();
+  if (typeof data?.job_id !== 'string' || !JOB_ID.test(data.job_id)) {
+    return fail(502, 'upstream_no_job');
+  }
+  return json({ job_id: data.job_id, status: 'pending' });
+}
+
+/**
+ * Pulls the readable text out of a Document AI results payload.
+ *
+ * The results JSON holds text blocks with layout tags and reading order. Rather
+ * than depend on one exact nesting, collect every object that carries a string
+ * `text`, keep page and reading order when present, and join them in that order.
+ * A block that only wraps other blocks is skipped so text is not repeated.
+ */
+export function extractDocText(results, maxChars = LIMITS.maxDocTextChars) {
+  const blocks = [];
+  let seen = 0;
+
+  const walk = (node, page) => {
+    if (Array.isArray(node)) {
+      node.forEach((child) => walk(child, page));
+      return;
+    }
+    if (!node || typeof node !== 'object') return;
+
+    const pageHere = Number.isFinite(node.page_number)
+      ? node.page_number
+      : Number.isFinite(node.page)
+        ? node.page
+        : page;
+
+    if (typeof node.text === 'string' && node.text.trim() !== '') {
+      const order = [node.reading_order, node.order, node.index].find(Number.isFinite);
+      blocks.push({ text: node.text.trim(), page: pageHere ?? 0, order, seq: seen });
+      seen += 1;
+      return; // a text block's children would repeat its text
+    }
+    for (const value of Object.values(node)) walk(value, pageHere);
+  };
+
+  walk(results, undefined);
+
+  blocks.sort((a, b) =>
+    a.page !== b.page
+      ? a.page - b.page
+      : a.order !== undefined && b.order !== undefined && a.order !== b.order
+        ? a.order - b.order
+        : a.seq - b.seq,
+  );
+
+  const text = blocks.map((block) => block.text).join('\n');
+  return text.length > maxChars ? { text: text.slice(0, maxChars), truncated: true } : { text, truncated: false };
+}
+
+async function handleDocResult(request, env, fetchImpl, sleep) {
+  const parsed = await readJson(request, LIMITS.maxJsonBytes);
+  if (parsed.tooBig) return fail(413, 'body_too_large', `Max ${LIMITS.maxJsonBytes} bytes.`);
+  if (parsed.invalid) return fail(400, 'invalid_json');
+
+  const { job_id: jobId } = parsed.value ?? {};
+  if (typeof jobId !== 'string' || !JOB_ID.test(jobId)) return fail(400, 'job_id_invalid');
+
+  const headers = { [KEY_HEADER]: env.SARVAM_API_KEY };
+  let status = 'pending';
+  for (let attempt = 0; attempt < LIMITS.docStatusPolls; attempt += 1) {
+    if (attempt > 0) await sleep(LIMITS.docStatusIntervalMs);
+    const upstream = await fetchImpl(`${DOC_BASE}/${jobId}/status`, { method: 'GET', headers });
+    if (!upstream.ok) return relayError(upstream);
+    const data = await upstream.json();
+    status = typeof data?.status === 'string' ? data.status : 'pending';
+    if (DONE.has(status) || FAILED.has(status)) break;
+  }
+
+  if (FAILED.has(status)) return json({ status: 'failed' });
+  if (!DONE.has(status)) return json({ status: 'pending' });
+
+  const upstream = await fetchImpl(`${DOC_BASE}/${jobId}/results`, { method: 'GET', headers });
+  if (!upstream.ok) return relayError(upstream);
+  const { text, truncated } = extractDocText(await upstream.json());
+  return json({
+    status: 'completed',
+    partial: status === 'partially_completed',
+    truncated,
+    text,
   });
 }
 
@@ -283,10 +516,16 @@ const ROUTES = {
   '/v1/stt': handleStt,
   '/v1/chat': handleChat,
   '/v1/translate': handleTranslate,
+  '/v1/check': handleCheck,
+  '/v1/doc/parse': handleDocParse,
+  '/v1/doc/result': handleDocResult,
 };
+
+const realSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function handleRequest(request, env, deps = {}) {
   const fetchImpl = deps.fetchImpl ?? fetch;
+  const sleep = deps.sleep ?? realSleep;
   const now = deps.now ?? Date.now();
   const { pathname } = new URL(request.url);
 
@@ -312,5 +551,5 @@ export async function handleRequest(request, env, deps = {}) {
     return json({ error: quota.error, detail: quota.detail }, quota.status, headers);
   }
 
-  return route(request, env, fetchImpl);
+  return route(request, env, fetchImpl, sleep);
 }

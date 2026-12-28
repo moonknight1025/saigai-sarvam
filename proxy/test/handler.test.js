@@ -349,3 +349,301 @@ test('translate upstream failure is relayed without leaking the key', async () =
   const text = await failed.text();
   assert.ok(!text.includes('test-key-do-not-leak'));
 });
+
+// --- chat fallback (Token Factory) -------------------------------------------
+
+const chatOk = (model, content) =>
+  new Response(JSON.stringify({ model, choices: [{ message: { content } }] }), { status: 200 });
+
+test('chat falls back to the Token Factory model when 105B is overloaded', async () => {
+  const fetchImpl = recordingFetch((url, init) => {
+    const { model } = JSON.parse(init.body);
+    return model === 'gemma4'
+      ? chatOk('gemma4', 'I need medicine for the pain.')
+      : new Response(JSON.stringify({ message: 'busy' }), { status: 503 });
+  });
+  const response = await run(
+    postJson('/v1/chat', { messages: [{ role: 'user', content: 'pain, medicine' }] }),
+    makeEnv(),
+    { fetchImpl },
+  );
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.content, 'I need medicine for the pain.');
+  assert.equal(body.model, 'gemma4');
+  assert.equal(body.fallback, true);
+  assert.deepEqual(
+    fetchImpl.calls.map((call) => JSON.parse(call.init.body).model),
+    ['sarvam-105b-conversations', 'gemma4'],
+  );
+});
+
+test('chat falls back when 105B cannot be reached at all', async () => {
+  const fetchImpl = recordingFetch((url, init) => {
+    if (JSON.parse(init.body).model !== 'gemma4') throw new TypeError('network down');
+    return chatOk('gemma4', 'ok');
+  });
+  const response = await run(
+    postJson('/v1/chat', { messages: [{ role: 'user', content: 'hi' }] }),
+    makeEnv(),
+    { fetchImpl },
+  );
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).fallback, true);
+});
+
+test('chat does not fall back on a 4xx, and reports no fallback on success', async () => {
+  const bad = recordingFetch(() => new Response(JSON.stringify({ message: 'bad' }), { status: 400 }));
+  const refused = await run(
+    postJson('/v1/chat', { messages: [{ role: 'user', content: 'hi' }] }),
+    makeEnv(),
+    { fetchImpl: bad },
+  );
+  assert.equal(refused.status, 400);
+  assert.equal(bad.calls.length, 1);
+
+  const good = recordingFetch(() => chatOk('sarvam-105b-conversations', 'hello'));
+  const ok = await run(
+    postJson('/v1/chat', { messages: [{ role: 'user', content: 'hi' }] }),
+    makeEnv(),
+    { fetchImpl: good },
+  );
+  assert.equal((await ok.json()).fallback, false);
+  assert.equal(good.calls.length, 1);
+});
+
+test('chat relays the first error when the fallback fails too, without the key', async () => {
+  const fetchImpl = recordingFetch(
+    () => new Response(JSON.stringify({ message: 'down' }), { status: 500 }),
+  );
+  const response = await run(
+    postJson('/v1/chat', { messages: [{ role: 'user', content: 'hi' }] }),
+    makeEnv(),
+    { fetchImpl },
+  );
+  assert.equal(response.status, 502);
+  assert.equal(fetchImpl.calls.length, 2);
+  assert.ok(!(await response.text()).includes('test-key-do-not-leak'));
+});
+
+test('a client cannot pick the fallback model directly', async () => {
+  const response = await run(
+    postJson('/v1/chat', { model: 'gemma4', messages: [{ role: 'user', content: 'hi' }] }),
+    makeEnv(),
+  );
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error, 'model_not_allowed');
+});
+
+// --- check (Prism) ------------------------------------------------------------
+
+const prismAnswer = (noul) =>
+  new Response(
+    JSON.stringify({ model: 'sarvam-prism', answers: { same_meaning: { type: 'noul', noul } } }),
+    { status: 200 },
+  );
+
+test('check asks Prism one yes/no question and passes above the threshold', async () => {
+  const fetchImpl = recordingFetch(() => prismAnswer(0.97));
+  const response = await run(
+    postJson('/v1/check', {
+      kind: 'rewrite',
+      source: 'Take 500 mg twice a day after food.',
+      candidate: 'Take 500 mg two times a day, after eating.',
+    }),
+    makeEnv(),
+    { fetchImpl },
+  );
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.pass, true);
+  assert.equal(body.probability, 0.97);
+  assert.equal(body.threshold, LIMITS.checkPassProbability);
+
+  const [call] = fetchImpl.calls;
+  assert.equal(call.url, 'https://api.sarvam.ai/v2/systemone');
+  const sent = JSON.parse(call.init.body);
+  assert.equal(sent.model, 'sarvam-prism');
+  assert.deepEqual(sent.state, {
+    original: 'Take 500 mg twice a day after food.',
+    rewrite: 'Take 500 mg two times a day, after eating.',
+  });
+  assert.equal(sent.questions.same_meaning.type, 'noul');
+  assert.equal(Object.keys(sent.questions).length, 1);
+  assert.equal('temperature' in sent, false); // Prism refuses it with 422
+});
+
+test('check fails below the threshold', async () => {
+  const fetchImpl = recordingFetch(() => prismAnswer(0.41));
+  const response = await run(
+    postJson('/v1/check', {
+      kind: 'rewrite',
+      source: 'Take this after food.',
+      candidate: 'Take this before food.',
+    }),
+    makeEnv(),
+    { fetchImpl },
+  );
+  const body = await response.json();
+  assert.equal(body.pass, false);
+});
+
+test('check uses the word-chip question for kind chips', async () => {
+  const fetchImpl = recordingFetch(() => prismAnswer(0.95));
+  await run(
+    postJson('/v1/check', { kind: 'chips', source: 'PAIN, MEDICINE', candidate: 'I need medicine for the pain.' }),
+    makeEnv(),
+    { fetchImpl },
+  );
+  const sent = JSON.parse(fetchImpl.calls[0].init.body);
+  assert.deepEqual(sent.state, { selected_meanings: 'PAIN, MEDICINE', sentence: 'I need medicine for the pain.' });
+  assert.match(sent.questions.same_meaning.instructions, /cures, prevents, treats/);
+});
+
+test('check refuses unknown kinds, blanks and over-long text without calling Sarvam', async () => {
+  const fetchImpl = recordingFetch(() => prismAnswer(1));
+  const cases = [
+    [{ kind: 'anything', source: 'a', candidate: 'b' }, 'kind_not_allowed'],
+    [{ kind: '__proto__', source: 'a', candidate: 'b' }, 'kind_not_allowed'],
+    [{ kind: 'rewrite', source: ' ', candidate: 'b' }, 'source_required'],
+    [{ kind: 'rewrite', source: 'a', candidate: '' }, 'candidate_required'],
+    [{ kind: 'rewrite', source: 'x'.repeat(LIMITS.maxCheckChars), candidate: 'y' }, 'text_too_long'],
+  ];
+  for (const [payload, error] of cases) {
+    const response = await run(postJson('/v1/check', payload), makeEnv(), { fetchImpl });
+    assert.equal((await response.json()).error, error);
+  }
+  assert.equal(fetchImpl.calls.length, 0);
+});
+
+test('check reports a missing decision as an upstream failure, not a pass', async () => {
+  const fetchImpl = recordingFetch(() => new Response(JSON.stringify({ answers: {} }), { status: 200 }));
+  const response = await run(
+    postJson('/v1/check', { kind: 'rewrite', source: 'a', candidate: 'b' }),
+    makeEnv(),
+    { fetchImpl },
+  );
+  assert.equal(response.status, 502);
+  assert.equal((await response.json()).error, 'upstream_no_decision');
+});
+
+// --- Document AI (Sarvam Vision) ------------------------------------------------
+
+function docRequest({ file, language_code = 'ta-IN' }) {
+  const form = new FormData();
+  if (file) form.set('file', file);
+  form.set('language_code', language_code);
+  return req('/v1/doc/parse', { method: 'POST', body: form });
+}
+
+const JOB = '019ff577-91b7-7dde-b128-c5f418d06881';
+
+test('doc parse forwards an image to Sarvam Vision and returns the job id', async () => {
+  const fetchImpl = recordingFetch(
+    () => new Response(JSON.stringify({ job_id: JOB, status: 'pending', run_id: 'r' }), { status: 201 }),
+  );
+  const file = new File([new Uint8Array([0xff, 0xd8, 0xff])], 'slip.jpg', { type: 'image/jpeg' });
+  const response = await run(docRequest({ file }), makeEnv(), { fetchImpl });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { job_id: JOB, status: 'pending' });
+
+  const [call] = fetchImpl.calls;
+  assert.equal(call.url, 'https://api.sarvam.ai/doc-ai/v1/job/parse');
+  assert.equal(call.init.body.get('model'), 'sarvam-vision-v1');
+  assert.equal(call.init.body.get('language'), 'ta-IN');
+  assert.equal(call.init.body.get('output_format'), 'json');
+});
+
+test('doc parse refuses missing, oversized and wrong-type files', async () => {
+  const fetchImpl = recordingFetch(() => new Response('{}', { status: 201 }));
+  const missing = await run(docRequest({}), makeEnv(), { fetchImpl });
+  assert.equal((await missing.json()).error, 'file_required');
+
+  const big = new File([new Uint8Array(LIMITS.maxDocBytes + 1)], 'big.jpg', { type: 'image/jpeg' });
+  const tooBig = await run(docRequest({ file: big }), makeEnv(), { fetchImpl });
+  assert.equal(tooBig.status, 413);
+
+  const exe = new File([new Uint8Array([1])], 'x.exe', { type: 'application/octet-stream' });
+  const wrong = await run(docRequest({ file: exe }), makeEnv(), { fetchImpl });
+  assert.equal(wrong.status, 415);
+
+  const jpg = new File([new Uint8Array([1])], 'x.jpg', { type: 'image/jpeg' });
+  const lang = await run(docRequest({ file: jpg, language_code: 'xx-IN' }), makeEnv(), { fetchImpl });
+  assert.equal((await lang.json()).error, 'language_not_allowed');
+
+  assert.equal(fetchImpl.calls.length, 0);
+});
+
+test('doc result waits for the job, then returns its text in reading order', async () => {
+  let statusCalls = 0;
+  const fetchImpl = recordingFetch((url) => {
+    if (String(url).endsWith('/status')) {
+      statusCalls += 1;
+      return new Response(JSON.stringify({ status: statusCalls < 3 ? 'running' : 'completed' }), { status: 200 });
+    }
+    return new Response(
+      JSON.stringify({
+        pages: [
+          {
+            page_number: 1,
+            blocks: [
+              { text: 'Paracetamol 500 mg', reading_order: 2, layout_tag: 'paragraph' },
+              { text: 'Dr. R. Kumar', reading_order: 1, layout_tag: 'header' },
+              { text: '   ', reading_order: 3 },
+            ],
+          },
+        ],
+      }),
+      { status: 200 },
+    );
+  });
+  const sleeps = [];
+  const response = await run(postJson('/v1/doc/result', { job_id: JOB }), makeEnv(), {
+    fetchImpl,
+    sleep: async (ms) => sleeps.push(ms),
+  });
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.status, 'completed');
+  assert.equal(body.text, 'Dr. R. Kumar\nParacetamol 500 mg');
+  assert.equal(body.partial, false);
+  assert.equal(statusCalls, 3);
+  assert.deepEqual(sleeps, [LIMITS.docStatusIntervalMs, LIMITS.docStatusIntervalMs]);
+  assert.equal(fetchImpl.calls.at(-1).url, `https://api.sarvam.ai/doc-ai/v1/job/${JOB}/results`);
+});
+
+test('doc result says pending after the poll budget and failed for a failed job', async () => {
+  const pending = recordingFetch(() => new Response(JSON.stringify({ status: 'running' }), { status: 200 }));
+  const waiting = await run(postJson('/v1/doc/result', { job_id: JOB }), makeEnv(), {
+    fetchImpl: pending,
+    sleep: async () => {},
+  });
+  assert.deepEqual(await waiting.json(), { status: 'pending' });
+  assert.equal(pending.calls.length, LIMITS.docStatusPolls);
+
+  const failed = recordingFetch(() => new Response(JSON.stringify({ status: 'rejected' }), { status: 200 }));
+  const dead = await run(postJson('/v1/doc/result', { job_id: JOB }), makeEnv(), {
+    fetchImpl: failed,
+    sleep: async () => {},
+  });
+  assert.deepEqual(await dead.json(), { status: 'failed' });
+});
+
+test('doc result refuses a job id that could change the upstream path', async () => {
+  const fetchImpl = recordingFetch(() => new Response('{}', { status: 200 }));
+  for (const job_id of ['../../v2/chat', 'abc', 'a/b/c/d/e/f/g/h', 42]) {
+    const response = await run(postJson('/v1/doc/result', { job_id }), makeEnv(), { fetchImpl });
+    assert.equal((await response.json()).error, 'job_id_invalid');
+  }
+  assert.equal(fetchImpl.calls.length, 0);
+});
+
+test('extractDocText does not repeat nested text and caps the length', async () => {
+  const { extractDocText } = await import('../src/handler.js');
+  const nested = { sections: [{ text: 'Account 1234', children: [{ text: 'Account 1234' }] }, { text: 'Balance' }] };
+  assert.equal(extractDocText(nested).text, 'Account 1234\nBalance');
+
+  const long = extractDocText({ text: 'x'.repeat(50) }, 10);
+  assert.equal(long.text.length, 10);
+  assert.equal(long.truncated, true);
+});
