@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Saigai — offline-first sign-to-speech bridge for hospital and bank counters</title>
-<meta name="description" content="Saigai turns Tamil, Hindi, Kannada, Telugu and Malayalam phrases, word chips and hand signs into speech, and counter staff's speech into large captions. Android, on-device signs, Sarvam language layer." />
+<meta name="description" content="Saigai turns 10 Indian languages' phrases, word chips and hand signs into speech, and counter staff's speech into large captions. Android, on-device signs, Sarvam language layer." />
 <link rel="icon" type="image/png" href="screenshots/app-icon.png" />
 <style>
   :root {
@@ -120,7 +120,7 @@
         </div>
         <ul class="chips">
           <li>Android 8+ · arm64 phone</li>
-          <li>English · தமிழ் · हिन्दी · ಕನ್ನಡ · తెలుగు · മലയാളം</li>
+          <li>10 Indian languages + English</li>
           <li>Signs run on-device</li>
           <li>No API key in the app</li>
         </ul>
@@ -138,11 +138,11 @@
       <div class="grid">
         <div class="card">
           <h3>Quick Cards</h3>
-          <p>20 hospital, bank, emergency and general phrases. Tap a card and it speaks. All 120 audio clips are pre-generated with Sarvam Bulbul and bundled in the APK, so cards work in airplane mode.</p>
+          <p>20 hospital, bank, emergency and general phrases. Tap a card and it speaks. All 220 audio clips (11 packs) are pre-generated with Sarvam Bulbul and bundled in the APK, so cards work in airplane mode.</p>
         </div>
         <div class="card">
           <h3>Word chips → sentence</h3>
-          <p>Pick neutral meanings (PAIN, HEAD, MEDICINE …). Sarvam 105B composes one short sentence from them. Nothing is spoken until the user taps <em>Speak it</em>.</p>
+          <p>Pick neutral meanings (PAIN, HEAD, MEDICINE …). Sarvam 105B composes one short English sentence; Sarvam Mayura translates it into the selected Indian language. Nothing is spoken until the user taps <em>Speak it</em>.</p>
         </div>
         <div class="card">
           <h3>Staff speech → captions</h3>
@@ -172,9 +172,10 @@
       <table>
         <thead><tr><th>Product</th><th>Model</th><th>Used for</th></tr></thead>
         <tbody>
-          <tr><td><strong>Bulbul</strong> (text to speech)</td><td><code>bulbul:v4-flash</code></td><td>Every Quick Card in 6 languages, pre-generated once and bundled (120 clips); also speaks the confirmed word-chip sentence.</td></tr>
+          <tr><td><strong>Bulbul</strong> (text to speech)</td><td><code>bulbul:v4-flash</code></td><td>Every Quick Card in 11 packs, pre-generated once and bundled (220 clips); also speaks the confirmed word-chip sentence in the selected language.</td></tr>
           <tr><td><strong>Saaras</strong> (speech to text)</td><td><code>saaras:v4</code></td><td>The counter staff member's speech → transcript captions.</td></tr>
-          <tr><td><strong>Sarvam 105B</strong> (chat)</td><td><code>sarvam-105b-conversations</code></td><td>Word chips → one sentence; simplifying the staff reply with a number guard.</td></tr>
+          <tr><td><strong>Sarvam 105B</strong> (chat)</td><td><code>sarvam-105b-conversations</code></td><td>Word chips → one English sentence; simplifying the staff reply with a number guard.</td></tr>
+          <tr><td><strong>Mayura</strong> (translate)</td><td><code>mayura:v1</code></td><td>The word-chip sentence → translated into the selected Indian language (all 10), with the same number guard.</td></tr>
         </tbody>
       </table>
     </section>
@@ -183,7 +184,7 @@
       <h2>Limits — read these before trusting it</h2>
       <ul class="limits">
         <li><strong>Signs are an unvalidated prototype.</strong> Static hand shape only; 3 of 8 signs have no samples yet; no ISL signer has checked them. <code>where-atm</code> and <code>have-pain-here</code> overlap in feature space.</li>
-        <li><strong>Translations:</strong> Hindi, Kannada, Telugu and Malayalam are machine-drafted and marked unreviewed in the app. English and Tamil wording are reviewed (Tamil by a native speaker, 28 Dec 2026).</li>
+        <li><strong>Translations:</strong> Hindi, Kannada, Telugu, Malayalam, Bengali, Marathi, Gujarati, Punjabi and Odia are machine-drafted and marked unreviewed in the app. English and Tamil wording are reviewed (Tamil by a native speaker, 28 Dec 2026).</li>
         <li><strong>Network:</strong> cards, camera and signs work offline; staff speech and word-to-sentence need the network and fail with a localised message when offline.</li>
         <li><strong>Not</strong> a certified interpreter, a medical tool or a legal tool. Android only; no iOS, no web app, no continuous ISL grammar.</li>
       </ul>

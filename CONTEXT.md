@@ -54,6 +54,19 @@ build on `06b878e` + the sign baseline; all five Indian languages shipped):
   `#0B3D91`, amber waves removed, adaptive foreground/background, monochrome and
   the API 24-25 `mipmap-anydpi` fallbacks all rewritten. Verified on the S20 FE
   App info screen (new icon shown); README icon re-rendered from the new shapes.
+- **2026-12-28 (later) — 11 packs + Mayura.** Added 5 Indian languages
+  (Bengali `bn`, Marathi `mr`, Gujarati `gu`, Punjabi `pa`, Odia `od`) → 11 packs
+  = 10 Indian languages + English; 220 bundled Bulbul clips (100 generated through
+  the proxy, 0 failures); strings/phrases/words translated with Sarvam Translate
+  (machine-drafted, `reviewed=false`). Proxy redeployed (version 7e65b5bc):
+  allowlist widened to 11 codes and new `/v1/translate` endpoint (`mayura:v1`,
+  1,000-char cap, 20 proxy tests pass; live 200 checked for translate + bn TTS).
+  App: word chips now compose in English with 105B → translate with Mayura to the
+  selected pack language → number guard (`ReplySimplifier.translatedOrOriginal`,
+  falls back to English if a digit changes) → Bulbul speaks with the pack speaker.
+  Version bumped to 0.3.0-hackathon (versionCode 3). `check_m1.py`, 41 JVM tests
+  pass; **not yet device-verified** (phone was recording the demo) and no 0.3.0
+  release published yet.
 - Language chips now list **English first**, then தமிழ், हिन्दी, ಕನ್ನಡ, తెలుగు, മലയാളം,
   and English is the default pack on first launch (`packs.json` order; device-checked
   on the S20 FE, `LanguagePackTest` updated).

@@ -22,8 +22,12 @@ class LanguagePackTest {
 
         val ids = packs.map { it.id }
         assertEquals("pack ids must be unique", ids.size, ids.toSet().size)
-        assertEquals("M5 ships six packs including Malayalam", 6, packs.size)
-        assertEquals("English is first, then the other five packs", listOf("en", "ta", "hi", "kn", "te", "ml"), ids)
+        assertEquals("six original packs plus bn/mr/gu/pa/od = 11 packs", 11, packs.size)
+        assertEquals(
+            "English is first, then the other ten packs",
+            listOf("en", "ta", "hi", "kn", "te", "ml", "bn", "mr", "gu", "pa", "od"),
+            ids,
+        )
     }
 
     @Test
@@ -56,6 +60,11 @@ class LanguagePackTest {
         assertFalse(byId.getValue("kn").reviewed)
         assertFalse(byId.getValue("te").reviewed)
         assertFalse(byId.getValue("ml").reviewed)
+        assertFalse(byId.getValue("bn").reviewed)
+        assertFalse(byId.getValue("mr").reviewed)
+        assertFalse(byId.getValue("gu").reviewed)
+        assertFalse(byId.getValue("pa").reviewed)
+        assertFalse(byId.getValue("od").reviewed)
     }
 
     @Test

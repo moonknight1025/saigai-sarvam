@@ -26,6 +26,20 @@ object ReplySimplifier {
     fun preservesNumbers(transcript: String, simplified: String): Boolean =
         numericTokens(transcript).toSet() == numericTokens(simplified).toSet()
 
+    /**
+     * Picks the translated sentence only when it is usable: non-blank and still
+     * carrying exactly the numbers of the sentence it came from. Otherwise the
+     * original sentence is kept — the same number guard as the 105B rewrite.
+     */
+    fun translatedOrOriginal(original: String, translated: String): String {
+        val candidate = normalise(translated)
+        return if (candidate.isNotBlank() && preservesNumbers(original, candidate)) {
+            candidate
+        } else {
+            original
+        }
+    }
+
     /** Collapses newlines and repeated whitespace so a rewrite stays one line. */
     fun normalise(text: String): String = text.replace(WHITESPACE, " ").trim()
 

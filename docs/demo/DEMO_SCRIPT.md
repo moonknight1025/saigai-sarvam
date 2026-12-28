@@ -70,12 +70,13 @@ the demo hand drifts, prefer THANK_YOU or FEVER.)
 
 ## 1:50–2:00 — Languages and close
 
-Swipe the language chips: English · தமிழ் · हिन्दी · ಕನ್ನಡ · తెలుగు · മലയാളം.
+Swipe the language chips: English · தமிழ் · हिन्दी · ಕನ್ನಡ · తెలుగు · മലയാളം · বাংলা · मराठी · ગુજરાતી · ਪੰਜਾਬੀ · ଓଡ଼ିଆ.
 Tap one and show the whole screen change.
 
-> "Six packs, five Indian languages. Hindi, Kannada, Telugu and Malayalam are
-> machine-drafted and marked unreviewed in the app. It is not a certified
-> interpreter, and it never claims to be."
+> "Eleven packs: 10 Indian languages plus English. Bengali, Marathi, Gujarati,
+> Punjabi and Odia are new with Mayura translation. Only English and Tamil
+> wording have been read by a native speaker; the rest are marked unreviewed
+> in the app. It is not a certified interpreter, and it never claims to be."
 
 ---
 

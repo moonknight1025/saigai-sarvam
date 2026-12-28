@@ -88,4 +88,33 @@ class ReplySimplifierTest {
             ReplySimplifier.normalise("பரிசோதனை முடிந்தது. \n500 மில்லிகிராம் மருந்து எடுத்துக் கொள்ளுங்கள்.\n"),
         )
     }
+
+
+    @Test
+    fun `translated sentence is kept when blank-free and numbers intact`() {
+        assertEquals(
+            "உணவுக்குப் பிறகு 2 மாத்திரைகள் எடுத்துக் கொள்ளுங்கள்.",
+            ReplySimplifier.translatedOrOriginal(
+                "Take 2 tablets after food",
+                "  உணவுக்குப் பிறகு 2 மாத்திரைகள் எடுத்துக் கொள்ளுங்கள்.\n",
+            ),
+        )
+    }
+
+    @Test
+    fun `translation that drops or changes a number falls back to the original`() {
+        assertEquals(
+            "Take 2 tablets after food",
+            ReplySimplifier.translatedOrOriginal("Take 2 tablets after food", "மாத்திரைகள் சாப்பிடுங்கள்"),
+        )
+        assertEquals(
+            "Pay 1500.50 rupees",
+            ReplySimplifier.translatedOrOriginal("Pay 1500.50 rupees", "1500.5 ரூபாய் செலுத்துங்கள்"),
+        )
+    }
+
+    @Test
+    fun `blank translation falls back to the original`() {
+        assertEquals("Need medicine for pain", ReplySimplifier.translatedOrOriginal("Need medicine for pain", "   "))
+    }
 }

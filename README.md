@@ -2,7 +2,7 @@
 
 # Saigai (சைகை)
 
-An Android app for a Deaf person at a hospital or bank counter where no interpreter exists. The Deaf person gets Tamil (or Hindi, Kannada, Telugu, English) out loud; the staff member's speech comes back as large captions.
+An Android app for a Deaf person at a hospital or bank counter where no interpreter exists. The Deaf person gets one of 10 Indian languages (or English) out loud; the staff member's speech comes back as large captions.
 
 The launcher icon (`res/drawable/ic_launcher_foreground.xml`, adaptive icon) is the
 same white open hand on deep blue as the in-app mark: sign in, speech out.
@@ -29,8 +29,8 @@ Four ways to get a message across, in the order they were built:
 
 | Feature | How it works |
 | --- | --- |
-| **Quick Cards** | 20 hospital/bank/emergency/general phrases. Tap a card, it speaks. Audio for all six languages is pre-generated with Sarvam Bulbul and bundled, so it works with the radio off. |
-| **Word chips** | Tap meanings (PAIN, HEAD, MEDICINE…). Sarvam 105B composes one short sentence from them; **nothing is spoken until the user confirms**. |
+| **Quick Cards** | 20 hospital/bank/emergency/general phrases. Tap a card, it speaks. Audio for all 11 packs is pre-generated with Sarvam Bulbul and bundled (220 clips), so it works with the radio off. |
+| **Word chips** | Tap meanings (PAIN, HEAD, MEDICINE…). Sarvam 105B composes one short English sentence; Sarvam **Mayura** translates it into the selected pack language; **nothing is spoken until the user confirms**. |
 | **Staff speech** | Hold the mic. Saaras v4 transcribes, 105B shortens the reply, and the original transcript always stays visible. Any rewrite that changes a number or dose is thrown away. |
 | **Hand signs (prototype)** | 8 static signs from the on-device MediaPipe landmarks, nearest-neighbour with an "unknown" gate. A 52-sample baseline for 5 signs ships in the APK; the other 3 are recorded in-app. Not validated by ISL signers. |
 
@@ -72,6 +72,8 @@ https://saigai-proxy.saigai-hack.workers.dev
 
 Override with `./gradlew :app:assembleDebug -PsaigaiProxyUrl=https://your-worker.workers.dev`. To run your own proxy, see [`proxy/README.md`](proxy/README.md) — it holds the Sarvam key as a Worker secret, so the key never reaches the APK.
 
+**Word chips now work in all 10 Indian languages**: 105B composes the sentence in English and Mayura translates it into the selected pack before you confirm.
+
 **Trying the sign feature:** the app ships a baseline of 52 samples for **five** signs (`have-fever`, `have-pain-here`, `thank-you`, `where-atm`, `help-urgently`) — hold one steady in view of the camera and the sign row names it and speaks it in the selected language. For the other three signs (`need-medicine`, `need-doctor`, `withdraw-money`) tap *Record sign samples*, capture ~10 samples each, and recognition then runs live on the same landmark stream. *Export recordings* shares the sample JSON so a bigger baseline can be committed; *Clear recordings* goes back to the bundled baseline.
 
 Why no external ISL dataset is used, and what the baseline scores: [`docs/decisions/DESIGN_NOTE_sign_data.md`](docs/decisions/DESIGN_NOTE_sign_data.md).
@@ -80,11 +82,12 @@ Why no external ISL dataset is used, and what the baseline scores: [`docs/decisi
 
 | Product | Model | Used for | Where in the code |
 | --- | --- | --- | --- |
-| **Bulbul** (text to speech) | `bulbul:v4-flash` | Every Quick Card, in 6 languages, pre-generated once and bundled (120 clips); also speaks the confirmed word-chip sentence | `scripts/generate_card_audio.py`, `tts/PhraseSpeaker.kt`, `speech/WordSentenceClient.kt` |
+| **Bulbul** (text to speech) | `bulbul:v4-flash` | Every Quick Card, in 11 packs, pre-generated once and bundled (220 clips); also speaks the confirmed word-chip sentence in the selected language | `scripts/generate_card_audio.py`, `tts/PhraseSpeaker.kt`, `speech/WordSentenceClient.kt` |
 | **Saaras** (speech to text) | `saaras:v4` | The staff member's speech → transcript captions | `speech/StaffSpeechClient.kt` → proxy `/v1/stt` |
-| **Sarvam 105B** (chat) | `sarvam-105b-conversations` | Word chips → one sentence; simplifying the staff reply | `speech/WordSentenceClient.kt`, `speech/StaffSpeechClient.kt` → proxy `/v1/chat` |
+| **Sarvam 105B** (chat) | `sarvam-105b-conversations` | Word chips → one English sentence; simplifying the staff reply | `speech/WordSentenceClient.kt`, `speech/StaffSpeechClient.kt` → proxy `/v1/chat` |
+| **Mayura** (translate) | `mayura:v1` | The word-chip sentence → translated into the selected Indian language, with the same number guard (falls back to English if a number changes) | `speech/WordSentenceClient.kt`, `speech/ProxyClient.kt` → proxy `/v1/translate` |
 
-Sarvam is the whole language layer, not a single call: audio, transcription and sentence generation all come from it. The API key lives only in the Cloudflare Worker (`wrangler secret`), with rate limits, size limits and a daily cap in [`proxy/src/limits.js`](proxy/src/limits.js).
+Sarvam is the whole language layer, not a single call: audio, transcription, sentence generation **and translation** all come from it. The API key lives only in the Cloudflare Worker (`wrangler secret`), with rate limits, size limits and a daily cap in [`proxy/src/limits.js`](proxy/src/limits.js).
 
 ## Screenshots
 
@@ -100,7 +103,7 @@ All four are from a physical **Samsung S20 FE (SM-G781B, Android 13)**, not a mo
 
 ## Limits — read these before trusting it
 
-1. **Hindi, Kannada, Telugu and Malayalam are unreviewed.** They were written during the hackathon and have never been read by a native speaker; the app labels unreviewed packs on screen. English and Tamil wording have been reviewed (Tamil by a native speaker, 28 Dec 2026).
+1. **Nine of the 11 packs are unreviewed.** Hindi, Kannada, Telugu, Malayalam, Bengali, Marathi, Gujarati, Punjabi and Odia were machine-drafted for the hackathon (Sarvam Translate) and have never been read by a native speaker; the app labels unreviewed packs on screen. English and Tamil wording have been reviewed (Tamil by a native speaker, 28 Dec 2026).
 2. **Signs are an unvalidated prototype.** Eight static shapes, nearest-neighbour on raw landmarks. Only **5 of the 8** signs ship samples (52 total; leave-one-out 52/52 on those five — a separability check, not a claim for other signers); the other three say "train needed" until recorded. **`where-atm` and `have-pain-here` overlap in feature space** (closest pair MSE 0.0045, below the 0.02 gate) because both are an open hand near the head and wrist-normalisation removes position — see the sign-data note. Signs that differ by *movement* will collapse into another class. No ISL signer has checked them. No external ISL dataset is used — the landmark-format candidate on Hugging Face is empty (only `.gitattributes`), and the image datasets are alphabet labels.
 3. **The number guard checks numbers, not meaning.** It refuses a rewrite that changes a figure ("500 mg"); in testing the model still added a clause that was only implied. The original transcript is always shown for that reason.
 4. **The proxy caps are approximate.** They are KV counters, eventually consistent under concurrency.
@@ -134,7 +137,7 @@ Not built yet: **ISL phrase classification** (needs the uncollected M0 dataset �
 python scripts/fetch_hand_model.py   # one-off: 7.8 MB MediaPipe model into assets/
 python scripts/check_m1.py           # static checks; no Android SDK needed
 ./build-debug.sh                     # or build-debug.bat on Windows; pins JDK 17
-./gradlew :app:testDebugUnitTest     # 38 JVM unit tests
+./gradlew :app:testDebugUnitTest     # 41 JVM unit tests
 python scripts/eval_signs.py         # leave-one-out accuracy + gate margins for the sign baseline
 ./gradlew :app:lintDebug             # Android lint: 0 errors expected
 ```
@@ -164,10 +167,10 @@ Work added after the baseline tag. Each entry is committed only once it builds a
 | Change | State |
 | --- | --- |
 | **M1 — serverless proxy** (`proxy/`, Cloudflare Worker): holds the Sarvam key, `/v1/tts`, `/v1/stt`, `/v1/chat`, rate limit + size limits + daily cap. 17 mocked tests pass; **deployed and verified live** at <https://saigai-proxy.saigai-hack.workers.dev> — see [`proxy/README.md`](proxy/README.md) | done |
-| **M2 — bundled Bulbul voices** | 20 cards × 2 languages synthesized once with `bulbul:v4-flash` (`nila_ta_customer`, `ishita_en_customer`) and shipped as `assets/audio/*.mp3`; now **120 clips across 6 packs** (2.7 MB, stored uncompressed); `PhraseSpeaker` prefers bundled clips and keeps device TTS only as a fallback; `INTERNET` added to the manifest and `check_m1.py` inverted to assert it; see [`docs/decisions/DESIGN_NOTE_v1.1.md`](docs/decisions/DESIGN_NOTE_v1.1.md) | done, **verified on device** |
+| **M2 — bundled Bulbul voices** | 20 cards × 2 languages synthesized once with `bulbul:v4-flash` (`nila_ta_customer`, `ishita_en_customer`) and shipped as `assets/audio/*.mp3`; now **220 clips across 11 packs** (5 MB, stored uncompressed); `PhraseSpeaker` prefers bundled clips and keeps device TTS only as a fallback; `INTERNET` added to the manifest and `check_m1.py` inverted to assert it; see [`docs/decisions/DESIGN_NOTE_v1.1.md`](docs/decisions/DESIGN_NOTE_v1.1.md) | done, **verified on device** |
 | **M3 — staff speech** | hold-to-speak (hard 30 s cap) → `saaras:v4` transcript → `sarvam-105b-conversations` rewrite; original always shown; rewrite discarded if any number changed (`ReplySimplifier.preservesNumbers`); mic recording indicator; `RECORD_AUDIO` declared and asserted by `check_m1.py` | built; proxy path verified live, **UI not yet exercised with real speech** |
 | **M6 — sign recognition (prototype)** | 8 static signs on the existing MediaPipe landmarks: `SignFeatures` normalises to wrist-relative/scale-invariant vectors, `SignClassifier` is nearest-neighbour (k=3) with a 0.02 MSE "unknown" gate, `SignRecognizer` requires 10 stable frames and a 2.5 s cooldown. An inline recorder panel under the live preview captures samples on-device (stored locally, never uploaded) and exports them as JSON; a 52-sample baseline for 5 of the 8 signs ships in `assets/signs.json`. Sign ids are phrase ids, so a recognised sign reuses the existing caption + bundled audio, spoken in the currently selected language. | built; 5/8 signs baselined, LOO 52/52 (ATM/PAIN overlap below the gate — see sign-data note), recorder + export verified on device; sign speaks in the selected language (user-verified on device across packs); 3 signs still need samples |
-| **M5 — language packs** | packs are data: `res/raw/packs.json` (id, BCP-47 code, native label, Bulbul speaker, `reviewed` flag) + per-language wording in `phrases.json`/`words.json` + screen text in `values-*`. Six packs ship, English first then Tamil, Hindi, Kannada, Telugu and Malayalam — **five Indian languages**. Adding a language is now data + audio, not code. **Hi/Kn/Te/Ml are unreviewed by native speakers** and the app says so on screen; English and Tamil wording are reviewed. | done, **verified on device** |
+| **M5 — language packs** | packs are data: `res/raw/packs.json` (id, BCP-47 code, native label, Bulbul speaker, `reviewed` flag) + per-language wording in `phrases.json`/`words.json` + screen text in `values-*`. Eleven packs ship — **10 Indian languages** (Tamil, Hindi, Kannada, Telugu, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia) plus English first. Adding a language is now data + audio, not code. **The nine non-English/Tamil packs are unreviewed by native speakers** and the app says so on screen; English and Tamil wording are reviewed. | done, **verified on device** |
 | **M4 — words to sentence** | 12 neutral word chips (`res/raw/words.json`) → `sarvam-105b-conversations` returns one short sentence → **user must press "Speak it"** before `bulbul:v4-flash` is called; generated MP3 played from memory via `ByteArrayMediaDataSource` (no temp file) | built, **verified on device (SM-G781B)** |
 | **UI polish (hackathon)** | three tabs (Bridge / Cards / Words), app mark in the header, native-label language chips, hand-tracking + confidence + speech status merged from three bordered cards into one strip, softer 1dp borders, tighter cards. Screen text follows the selected pack, not the system locale. | done, **verified on device** |
 | Toolchain portability: `build-debug.sh` / `.bat` no longer hardcode one machine's JDK path; both honour `SAIGAI_JDK` | done |

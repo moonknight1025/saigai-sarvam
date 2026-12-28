@@ -50,17 +50,26 @@ class WordSentenceClient(
 
         scope.launch {
             try {
-                val languageName = if (languageCode.startsWith("ta")) "Tamil" else "English"
-                val prompt = wordPrompt(languageName)
+                // 105B composes in English, then Mayura translates the one sentence
+                // into the selected pack language — one path for all 11 packs instead
+                // of asking the chat model to speak ten languages on its own.
                 val raw = withContext(Dispatchers.IO) {
-                    client.simplify(meanings.joinToString(", "), prompt)
+                    client.simplify(meanings.joinToString(", "), wordPrompt())
                 }
-                val sentence = ReplySimplifier.normalise(raw)
-                state = if (sentence.isBlank()) {
-                    WordState.Failed(Failure.SERVER)
+                val english = ReplySimplifier.normalise(raw)
+                if (english.isBlank()) {
+                    state = WordState.Failed(Failure.SERVER)
+                    return@launch
+                }
+                val sentence = if (languageCode == ENGLISH) {
+                    english
                 } else {
-                    WordState.Ready(sentence)
+                    val translated = withContext(Dispatchers.IO) {
+                        client.translate(english, ENGLISH, languageCode)
+                    }
+                    ReplySimplifier.translatedOrOriginal(english, translated)
                 }
+                state = WordState.Ready(sentence)
             } catch (offline: IOException) {
                 state = WordState.Failed(Failure.OFFLINE)
             } catch (proxy: ProxyException) {
@@ -76,13 +85,12 @@ class WordSentenceClient(
     }
 
     /** Returns false when there is nothing confirmed to speak. */
-    fun confirmAndSpeak(languageCode: String = lastLanguage): Boolean {
+    fun confirmAndSpeak(languageCode: String = lastLanguage, speaker: String = ENGLISH_SPEAKER): Boolean {
         val ready = state as? WordState.Ready ?: return false
         state = WordState.Speaking(ready.sentence)
 
         scope.launch {
             try {
-                val speaker = if (languageCode.startsWith("ta")) TAMIL_SPEAKER else ENGLISH_SPEAKER
                 val audio = withContext(Dispatchers.IO) {
                     client.synthesize(ready.sentence, languageCode, speaker)
                 }
@@ -138,10 +146,10 @@ class WordSentenceClient(
         runCatching { current.release() }
     }
 
-    private fun wordPrompt(languageName: String): String = """
+    private fun wordPrompt(): String = """
         A Deaf user communicates by tapping word chips.
 
-        Convey exactly the selected meanings as ONE short sentence in $languageName.
+        Convey exactly the selected meanings as ONE short sentence in English.
 
         Rules:
         1. Output only the sentence. No quotes, no explanation, no preamble.
@@ -151,7 +159,7 @@ class WordSentenceClient(
     """.trimIndent()
 
     private companion object {
-        const val TAMIL_SPEAKER = "nila_ta_customer"
+        const val ENGLISH = "en-IN"
         const val ENGLISH_SPEAKER = "ishita_en_customer"
     }
 }

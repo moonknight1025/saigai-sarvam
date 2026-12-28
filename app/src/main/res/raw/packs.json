@@ -2,7 +2,7 @@
   "version": 1,
   "default": "en",
   "review_status": "pending-native-review",
-  "review_note": "English and Tamil wording were reviewed (Tamil reviewed by a native speaker, 2026-12-28). Hindi, Kannada, Telugu and Malayalam text was added during the hackathon and is UNREVIEWED by native speakers. ISL gesture shapes remain unvalidated.",
+  "review_note": "English and Tamil wording were reviewed (Tamil reviewed by a native speaker, 2026-12-28). Hindi, Kannada, Telugu, Malayalam, Bengali, Marathi, Gujarati, Punjabi and Odia text was added for the hackathon and is UNREVIEWED by native speakers. ISL gesture shapes remain unvalidated.",
   "packs": [
     {
       "id": "en",
@@ -44,6 +44,41 @@
       "code": "ml-IN",
       "label": "മലയാളം",
       "speaker": "nimisha_ml_companion",
+      "reviewed": false
+    },
+    {
+      "id": "bn",
+      "code": "bn-IN",
+      "label": "বাংলা",
+      "speaker": "roopa_bn_conversational",
+      "reviewed": false
+    },
+    {
+      "id": "mr",
+      "code": "mr-IN",
+      "label": "मराठी",
+      "speaker": "ishita_mr_conversational",
+      "reviewed": false
+    },
+    {
+      "id": "gu",
+      "code": "gu-IN",
+      "label": "ગુજરાતી",
+      "speaker": "pooja_gu_customer",
+      "reviewed": false
+    },
+    {
+      "id": "pa",
+      "code": "pa-IN",
+      "label": "ਪੰਜਾਬੀ",
+      "speaker": "anand_pa_customer",
+      "reviewed": false
+    },
+    {
+      "id": "od",
+      "code": "od-IN",
+      "label": "ଓଡ଼ିଆ",
+      "speaker": "anagha_ml_companion",
       "reviewed": false
     }
   ]

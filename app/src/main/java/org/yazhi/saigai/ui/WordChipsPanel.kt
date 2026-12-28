@@ -135,7 +135,7 @@ fun WordChipsPanel(pack: LanguagePack) {
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Button(
-                                onClick = { client.confirmAndSpeak(languageCode) },
+                                onClick = { client.confirmAndSpeak(languageCode, pack.speaker) },
                                 modifier = Modifier.weight(1f),
                             ) {
                                 Text(stringResource(R.string.words_speak))

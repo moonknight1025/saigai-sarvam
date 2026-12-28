@@ -83,6 +83,29 @@ class ProxyClient(private val baseUrl: String) {
         }
     }
 
+    /** Mayura translation of one short sentence into the selected pack language. */
+    fun translate(text: String, sourceLanguageCode: String, targetLanguageCode: String): String {
+        val payload = JSONObject().apply {
+            put("input", text)
+            put("source_language_code", sourceLanguageCode)
+            put("target_language_code", targetLanguageCode)
+        }.toString()
+
+        val connection = open("/v1/translate")
+        try {
+            connection.setRequestProperty("content-type", "application/json")
+            connection.doOutput = true
+            connection.outputStream.use { out ->
+                out.write(payload.toByteArray(Charsets.UTF_8))
+                out.flush()
+            }
+            val body = readBody(connection)
+            return JSONObject(body).optString("translated_text", "")
+        } finally {
+            connection.disconnect()
+        }
+    }
+
     /** Bulbul MP3 for a sentence the user has confirmed (M4). */
     fun synthesize(text: String, languageCode: String, speaker: String): ByteArray {
         val payload = JSONObject().apply {

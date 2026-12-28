@@ -31,6 +31,7 @@ So the claim changes, in writing, here.
 | Hand landmarks (21 points/hand) | **no** | stays in memory for the skeleton |
 | Staff speech (audio) | **yes** | app → Saigai proxy → Sarvam `saaras:v4` → transcript |
 | Transcript / staff text | **yes** | app → Saigai proxy → Sarvam `sarvam-105b` |
+| Word-chip sentence (English) + target language code | **yes** | app → Saigai proxy → Sarvam `mayura:v1` translate ��� translated sentence |
 | Quick Card speech | **no** | bundled `assets/audio/*.mp3`, generated once offline |
 | Analytics / telemetry | **none** | no analytics SDK is present |
 
@@ -44,8 +45,11 @@ indicator is visible while recording, and the bytes are dropped after transcript
 - The app holds **no** key and calls only `https://saigai-proxy.saigai-hack.workers.dev`.
 - `proxy/README.md` documents the deploy; `proxy/src/limits.js` is the single source of
   the caps: 20 req/min per client, 300 req/day, 5 MB audio, 2,500-char TTS, 4,000-char
-  prompt, models restricted to `sarvam-105b` / `sarvam-105b-conversations`, languages to
-  `ta-IN` / `en-IN` / `hi-IN`.
+  prompt, 1,000-char translate, models restricted to `sarvam-105b` /
+  `sarvam-105b-conversations` (chat) and `mayura:v1` (translate), languages to the 11
+  shipped codes (`ta-IN`, `en-IN`, `hi-IN`, `kn-IN`, `te-IN`, `ml-IN`, `bn-IN`,
+  `mr-IN`, `gu-IN`, `pa-IN`, `od-IN`). Four products are proxied: Bulbul, Saaras,
+  105B and Mayura.
 
 ## What must stay true (and is checked)
 
