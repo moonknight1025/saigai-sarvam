@@ -27,7 +27,7 @@ Four ways to get a message across, in the order they were built:
 | **Quick Cards** | 20 hospital/bank/emergency/general phrases. Tap a card, it speaks. Audio for all six languages is pre-generated with Sarvam Bulbul and bundled, so it works with the radio off. |
 | **Word chips** | Tap meanings (PAIN, HEAD, MEDICINE…). Sarvam 105B composes one short sentence from them; **nothing is spoken until the user confirms**. |
 | **Staff speech** | Hold the mic. Saaras v4 transcribes, 105B shortens the reply, and the original transcript always stays visible. Any rewrite that changes a number or dose is thrown away. |
-| **Hand signs (prototype)** | 8 static signs from the on-device MediaPipe landmarks, nearest-neighbour with an "unknown" gate. Samples are recorded in-app. Not validated by ISL signers. |
+| **Hand signs (prototype)** | 8 static signs from the on-device MediaPipe landmarks, nearest-neighbour with an "unknown" gate. A 33-sample baseline for 3 signs ships in the APK; the rest are recorded in-app. Not validated by ISL signers. |
 
 ## Try it
 
@@ -55,7 +55,9 @@ https://saigai-proxy.saigai-hack.workers.dev
 
 Override with `./gradlew :app:assembleDebug -PsaigaiProxyUrl=https://your-worker.workers.dev`. To run your own proxy, see [`proxy/README.md`](proxy/README.md) — it holds the Sarvam key as a Worker secret, so the key never reaches the APK.
 
-**Trying the sign feature:** with no samples recorded the screen says so. Tap *Record sign samples*, hold a sign steady, and capture ~10 samples per sign; recognition then runs live from the same landmark stream.
+**Trying the sign feature:** the app ships a baseline of 33 samples for **three** signs (`have-fever`, `have-pain-here`, `thank-you`) — hold one steady in view of the camera and the sign row names it and speaks it in the selected language. For the other five signs tap *Record sign samples*, capture ~10 samples each, and recognition then runs live on the same landmark stream. *Export recordings* shares the sample JSON so a bigger baseline can be committed; *Clear recordings* goes back to the bundled baseline.
+
+Why no external ISL dataset is used, and what the baseline scores: [`docs/decisions/DESIGN_NOTE_sign_data.md`](docs/decisions/DESIGN_NOTE_sign_data.md).
 
 ## Sarvam products used, and where
 
@@ -82,7 +84,7 @@ All four are from a physical **Samsung S20 FE (SM-G781B, Android 13)**, not a mo
 ## Limits — read these before trusting it
 
 1. **Hindi, Kannada and Telugu are unreviewed.** They were written during the hackathon and have never been read by a native speaker; the app labels unreviewed packs on screen. Tamil wording is still pending the original M0 review.
-2. **Signs are an unvalidated prototype.** Eight static shapes, nearest-neighbour on raw landmarks. Signs that differ by *movement* will collapse into another class. No ISL signer has checked them.
+2. **Signs are an unvalidated prototype.** Eight static shapes, nearest-neighbour on raw landmarks. Only **3 of the 8** signs ship samples (33 total; leave-one-out 33/33 on those three — a separability check, not a claim for other signers); the other five say "train needed" until recorded. Signs that differ by *movement* will collapse into another class. No ISL signer has checked them. No external ISL dataset is used — the landmark-format candidate on Hugging Face is empty (only `.gitattributes`), and the image datasets are alphabet labels.
 3. **The number guard checks numbers, not meaning.** It refuses a rewrite that changes a figure ("500 mg"); in testing the model still added a clause that was only implied. The original transcript is always shown for that reason.
 4. **The proxy caps are approximate.** They are KV counters, eventually consistent under concurrency.
 5. **No iOS, no web, no continuous ISL grammar**, and no medical or legal advice.
@@ -115,7 +117,8 @@ Not built yet: **ISL phrase classification** (needs the uncollected M0 dataset �
 python scripts/fetch_hand_model.py   # one-off: 7.8 MB MediaPipe model into assets/
 python scripts/check_m1.py           # static checks; no Android SDK needed
 ./build-debug.sh                     # or build-debug.bat on Windows; pins JDK 17
-./gradlew :app:testDebugUnitTest     # 11 JVM unit tests
+./gradlew :app:testDebugUnitTest     # 38 JVM unit tests
+python scripts/eval_signs.py         # leave-one-out accuracy + gate margins for the sign baseline
 ./gradlew :app:lintDebug             # Android lint: 0 errors expected
 ```
 
@@ -126,12 +129,13 @@ Wraps in per-ABI APKs (MediaPipe bundles OpenCV, so there is no universal APK):
 | `app/build/outputs/apk/debug/app-arm64-v8a-debug.apk` | **physical phone — this is the demo build** (~53 MB) |
 | `app/build/outputs/apk/debug/app-x86_64-debug.apk` | x86_64 emulator (~86 MB) |
 
-Last verified build: JDK 17.0.21.1, Android SDK 35 (build-tools 35.0.0), Gradle 8.11.1 via the committed wrapper. `lintDebug` reports 0 errors and 8 warnings/infos: seven `GradleDependency` (dependency-version pins) and one `AutoboxingStateCreation`. APK permissions after merge: `CAMERA` only — `INTERNET` is stripped with `tools:node="remove"` because MediaPipe's Firebase transport adds it.
+Last verified build: JDK 17.0.21.1, Android SDK 35 (build-tools 35.0.0), Gradle 8.11.1 via the committed wrapper. APK permissions after merge (measured with aapt2 on the `arm64-v8a` debug APK, 28 Dec 2026): `CAMERA`, `RECORD_AUDIO`, `INTERNET` and the generated `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` — `ACCESS_NETWORK_STATE` and `AD_ID` are stripped/absent, asserted by `scripts/check_m1.py`.
 
 > Corrected during the hackathon: this paragraph previously claimed "2 dependency-pin warnings
-> and one plural-candidate". A measured `lintDebug` run on 26 Dec 2026 reports seven dependency
-> pins and no plural issue. The APK sizes above were also measured, not estimated: 47.3 MB
-> (arm64-v8a) and 81.9 MB (x86_64).
+> and one plural-candidate" and "`CAMERA` only". A measured `lintDebug` run on 26 Dec 2026
+> reports seven dependency pins and no plural issue; the permission list above reflects the
+> v1.1 design note (`INTERNET` and `RECORD_AUDIO` are expected). The APK sizes above were also
+> measured, not estimated: 47.3 MB (arm64-v8a) and 81.9 MB (x86_64).
 
 Device verification steps (Tamil glyphs, TTS voices, latency) are in [`docs/guides/BUILD_AND_RUN.md`](docs/guides/BUILD_AND_RUN.md#device-checks). They have **not** been run yet.
 
@@ -145,7 +149,7 @@ Work added after the baseline tag. Each entry is committed only once it builds a
 | **M1 — serverless proxy** (`proxy/`, Cloudflare Worker): holds the Sarvam key, `/v1/tts`, `/v1/stt`, `/v1/chat`, rate limit + size limits + daily cap. 17 mocked tests pass; **deployed and verified live** at <https://saigai-proxy.saigai-hack.workers.dev> — see [`proxy/README.md`](proxy/README.md) | done |
 | **M2 — bundled Bulbul voices** | 20 cards × 2 languages synthesized once with `bulbul:v4-flash` (`nila_ta_customer`, `ishita_en_customer`) and shipped as `assets/audio/*.mp3`; now **120 clips across 6 packs** (2.7 MB, stored uncompressed); `PhraseSpeaker` prefers bundled clips and keeps device TTS only as a fallback; `INTERNET` added to the manifest and `check_m1.py` inverted to assert it; see [`docs/decisions/DESIGN_NOTE_v1.1.md`](docs/decisions/DESIGN_NOTE_v1.1.md) | done, **verified on device** |
 | **M3 — staff speech** | hold-to-speak (hard 30 s cap) → `saaras:v4` transcript → `sarvam-105b-conversations` rewrite; original always shown; rewrite discarded if any number changed (`ReplySimplifier.preservesNumbers`); mic recording indicator; `RECORD_AUDIO` declared and asserted by `check_m1.py` | built; proxy path verified live, **UI not yet exercised with real speech** |
-| **M6 — sign recognition (prototype)** | 8 static signs on the existing MediaPipe landmarks: `SignFeatures` normalises to wrist-relative/scale-invariant vectors, `SignClassifier` is nearest-neighbour (k=3) with a 0.02 MSE "unknown" gate, `SignRecognizer` requires 10 stable frames and a 2.5 s cooldown. A recorder dialog captures samples on-device (stored locally, never uploaded). Sign ids are phrase ids, so a recognised sign reuses the existing caption + bundled audio. | built; **needs samples + accuracy measurement** |
+| **M6 — sign recognition (prototype)** | 8 static signs on the existing MediaPipe landmarks: `SignFeatures` normalises to wrist-relative/scale-invariant vectors, `SignClassifier` is nearest-neighbour (k=3) with a 0.02 MSE "unknown" gate, `SignRecognizer` requires 10 stable frames and a 2.5 s cooldown. A recorder dialog captures samples on-device (stored locally, never uploaded) and exports them as JSON; a 33-sample baseline for 3 of the 8 signs ships in `assets/signs.json`. Sign ids are phrase ids, so a recognised sign reuses the existing caption + bundled audio. | built; 3/8 signs baselined, LOO 33/33, recorder + export verified on device; 5 signs still need samples |
 | **M5 — language packs** | packs are data: `res/raw/packs.json` (id, BCP-47 code, native label, Bulbul speaker, `reviewed` flag) + per-language wording in `phrases.json`/`words.json` + screen text in `values-*`. Six packs ship: Tamil, English, Hindi, Kannada, Telugu and Malayalam — **five Indian languages**. Adding a language is now data + audio, not code. **Hi/Kn/Te are unreviewed by native speakers** and the app says so on screen. | done, **verified on device** |
 | **M4 — words to sentence** | 12 neutral word chips (`res/raw/words.json`) → `sarvam-105b-conversations` returns one short sentence → **user must press "Speak it"** before `bulbul:v4-flash` is called; generated MP3 played from memory via `ByteArrayMediaDataSource` (no temp file) | built, **verified on device (SM-G781B)** |
 | **UI polish (hackathon)** | three tabs (Bridge / Cards / Words), app mark in the header, native-label language chips, hand-tracking + confidence + speech status merged from three bordered cards into one strip, softer 1dp borders, tighter cards. Screen text follows the selected pack, not the system locale. | done, **verified on device** |

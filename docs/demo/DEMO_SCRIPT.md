@@ -57,10 +57,14 @@ Hold **பேச அழுத்திப் பிடி / Hold to Speak** and 
 
 ## 1:35–1:50 — Hand signs (prototype)
 
-Only if samples are recorded. Hold one of the eight recorded signs steadily.
+The APK ships a baseline of 33 samples for three signs (PAIN, FEVER, THANK_YOU), so
+a fresh install already recognises these. Hold one of the three signs steadily in
+front of the camera for about a second — the sign row names it and speaks it in the
+selected language.
 
-> "Eight static signs are recognised on-device from the same hand landmarks the
-> skeleton draws. This is a prototype: it uses hand shape only, and no ISL signer
+> "Static signs are recognised on-device from the same hand landmarks the
+> skeleton draws — three ship with the app, the other five can be recorded in the
+> recorder dialog. This is a prototype: it uses hand shape only, and no ISL signer
 > has validated these signs yet."
 
 ## 1:50–2:00 — Languages and close

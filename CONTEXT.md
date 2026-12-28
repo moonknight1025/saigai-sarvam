@@ -18,7 +18,30 @@ Run on the physical **SM-G781B (S20 FE, Android 13)** on 2026-12-27, not an emul
   "could not reach the speech service" message instead of hanging.
 - Tamil, Hindi and Kannada render across tabs, cards, word chips and buttons.
 
-Not yet: M6 signs, M7 submission, and any native-speaker review of hi/kn/te.
+Re-checked on the same device on 2026-12-28 (fresh uninstall/reinstall of the debug
+build on `06b878e` + the sign baseline; all five Indian languages shipped):
+
+- Bundled sign baseline loads on a clean install: Recorder shows 11 samples for
+  PAIN (12/11/10 across `have-fever`/`have-pain-here`/`thank-you`) with no
+  `files/signs.json` present, and the sign row reports `Sign: —` rather than
+  "train needed".
+- Recorder dialog is localised in Tamil; **Export recordings** opens the Android
+  share chooser. First attempt crashed with
+  `Calling startActivity() from outside of an Activity context` — the localised
+  context is not an Activity; fixed with `FLAG_ACTIVITY_NEW_TASK`, re-tested on
+  device (chooser opens, 0 crashes after the fix).
+- Dedupe: pushing the same samples into app storage alongside the baselined
+  copy keeps the count at 11 (no double counting).
+- APK permissions (aapt2, `arm64-v8a` debug): `CAMERA`, `RECORD_AUDIO`,
+  `INTERNET`, `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` only.
+- `python scripts/eval_signs.py`: leave-one-out 33/33 for the 3 baselined signs;
+  nearest other-sign MSE 0.0393 vs gate 0.02; dataset decision recorded in
+  [`docs/decisions/DESIGN_NOTE_sign_data.md`](docs/decisions/DESIGN_NOTE_sign_data.md).
+
+Still not device-confirmed: the `rememberUpdatedState` language fix (needs a real
+hand in front of the camera to fire a recognition), the other 5 signs' samples,
+and any native-speaker review of hi/kn/te/ml. `M7` submission and the public
+release link remain open.
 
 > **Milestone numbering, hackathon fork.** This file describes the *inherited*
 > plan (M0–M5: M2 = sign recognition, M3 = STT). The hackathon effort in

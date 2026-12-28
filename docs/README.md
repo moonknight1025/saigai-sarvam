@@ -13,6 +13,7 @@ Colours follow the Yazhi doc convention: **green** = living state, **blue** = fr
 | [`CONTEXT.md`](../CONTEXT.md) | green | Current state | You need to know what is actually implemented. |
 | [`decisions/DESIGN_DOC_B1.md`](decisions/DESIGN_DOC_B1.md) | blue | Frozen contract v1.0 | You are implementing or reviewing against the MVP contract. Never edit in place; supersede with v1.1. |
 | [`decisions/DESIGN_NOTE_v1.1.md`](decisions/DESIGN_NOTE_v1.1.md) | blue | Contract amendment v1.1 | You need the current network boundary: what leaves the device (staff audio/text), what never does (camera frames, landmarks), and which v1.0 clauses it supersedes. |
+| [`decisions/DESIGN_NOTE_sign_data.md`](decisions/DESIGN_NOTE_sign_data.md) | orange | Provisional decision | You are wondering why no external ISL dataset was downloaded, what the sign baseline contains, or how to record and commit more samples. |
 | [`guides/BUILD_AND_RUN.md`](guides/BUILD_AND_RUN.md) | green | How-to / runbook | You are building the APK or running device checks. |
 | [`demo/DEMO_SCRIPT.md`](demo/DEMO_SCRIPT.md) | green | Shot list | You are recording the two-minute demo. |
 
