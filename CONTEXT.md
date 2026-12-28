@@ -38,10 +38,16 @@ build on `06b878e` + the sign baseline; all five Indian languages shipped):
   nearest other-sign MSE 0.0393 vs gate 0.02; dataset decision recorded in
   [`docs/decisions/DESIGN_NOTE_sign_data.md`](docs/decisions/DESIGN_NOTE_sign_data.md).
 
-Still not device-confirmed: the `rememberUpdatedState` language fix (needs a real
-hand in front of the camera to fire a recognition), the other 5 signs' samples,
-and any native-speaker review of hi/kn/te/ml. `M7` submission and the public
-release link remain open.
+- **Sign-recognition language fix verified on device by the user**: after
+  switching the output language, a recognised sign (baseline PAIN/FEVER/
+  THANK_YOU) speaks in the selected language — reported working across all
+  language packs on 2026-12-28, with the app still alive and no new
+  crash/ANR in `logcat -b crash` / `am_crash`.
+
+Still not device-confirmed: the other 5 signs' samples (`files/signs.json`
+still holds the 33 recorded samples for the 3 baselined signs), and any
+native-speaker review of hi/kn/te/ml. `M7` submission and the public release
+link remain open.
 
 > **Milestone numbering, hackathon fork.** This file describes the *inherited*
 > plan (M0–M5: M2 = sign recognition, M3 = STT). The hackathon effort in
