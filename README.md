@@ -36,6 +36,16 @@ Four ways to get a message across, in the order they were built:
 
 ## Try it
 
+**No build needed — install the released APK:**
+
+[**Download Saigai 0.2.0 — hackathon build (arm64)**](https://github.com/moonknight1025/saigai-sarvam/releases/download/v0.2.0-hackathon/saigai-0.2.0-hackathon-arm64-debug.apk) · [release page](https://github.com/moonknight1025/saigai-sarvam/releases/tag/v0.2.0-hackathon)
+
+- 56 MB, `versionCode 2` / `0.2.0-hackathon`, debug-signed, Android 8+ **arm64** phone (tested on a Samsung S20 FE, Android 13).
+- Open the APK on the phone, allow "install unknown apps" when prompted, then grant **camera** and **microphone** on first launch.
+- SHA-256: `04c48e2dd3faedc317dbe0ec67e5ec017e779445cd4a1f21845edd499bb34b4d`.
+
+Build it yourself:
+
 Prerequisites: **JDK 17**, **Android SDK 35** (build-tools 35.0.0), an arm64 Android phone with USB debugging.
 
 ```bash

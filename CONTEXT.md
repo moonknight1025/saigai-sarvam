@@ -21,6 +21,16 @@ Run on the physical **SM-G781B (S20 FE, Android 13)** on 2026-12-27, not an emul
 Re-checked on the same device on 2026-12-28 (fresh uninstall/reinstall of the debug
 build on `06b878e` + the sign baseline; all five Indian languages shipped):
 
+- **Release published:** [Saigai 0.2.0 — hackathon build](https://github.com/moonknight1025/saigai-sarvam/releases/tag/v0.2.0-hackathon)
+  with `saigai-0.2.0-hackathon-arm64-debug.apk` (56.5 MB, versionCode 2,
+  SHA-256 `04c48e2d…499bb34b4d`); release page HTTP 200 and asset download
+  verified unauthenticated. README links it under "Try it". Still to do by the
+  team: the 2-minute demo video. Native review of hi/kn/te/ml remains open.
+- Stale tracker line replaced: `hand_classifier_pending` ("needs the trained
+  model (M2)") became `hand_sign_prototype` ("Sign recognition runs
+  on-device; it is a prototype and not ISL-validated.") in all six locales;
+  device-checked. Launcher icon now matches the in-app mark.
+
 - Bundled sign baseline loads on a clean install: Recorder shows 11 samples for
   PAIN (12/11/10 across `have-fever`/`have-pain-here`/`thank-you`) with no
   `files/signs.json` present, and the sign row reports `Sign: —` rather than
@@ -70,8 +80,10 @@ build on `06b878e` + the sign baseline; all five Indian languages shipped):
 
 Still not device-confirmed: live recognition of the two new signs (`where-atm`,
 `help-urgently`) with a hand in front of the camera — only the recorder counts
-were checked on device — and any native-speaker review of hi/kn/te/ml. `M7`
-submission and the public release link remain open.
+were checked on device — and any native-speaker review of hi/kn/te/ml. `M7`:
+the README, demo script and the public release link
+([v0.2.0-hackathon](https://github.com/moonknight1025/saigai-sarvam/releases/tag/v0.2.0-hackathon))
+are done; the 2-minute demo video is still to record.
 
 > **Milestone numbering, hackathon fork.** This file describes the *inherited*
 > plan (M0–M5: M2 = sign recognition, M3 = STT). The hackathon effort in
