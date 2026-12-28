@@ -15,6 +15,8 @@ export const LIMITS = {
   maxPromptChars: 4000,
   // Reply length cap for /v1/chat; simplification needs one short sentence.
   maxOutputTokens: 512,
+  // Text accepted by /v1/translate; sentences and short captions only.
+  maxTranslateChars: 1000,
   // Per-client burst control, per minute.
   perIpPerMinute: 20,
   // Global cap per UTC day. 1,000 credits total is the whole budget, so this
@@ -26,7 +28,7 @@ export const LIMITS = {
 // cannot spend credits on a model we have not evaluated for this app.
 export const ALLOWED_MODELS = new Set(['sarvam-105b', 'sarvam-105b-conversations']);
 
-// Language codes with a shipped pack (M5: Tamil, English, Hindi, Kannada, Telugu, Malayalam).
+// Language codes with a shipped pack (10 Indian languages + English).
 // Others are refused until a pack exists, so a typo cannot spend credits on a
 // language we cannot display.
 export const ALLOWED_LANGUAGES = new Set([
@@ -36,4 +38,9 @@ export const ALLOWED_LANGUAGES = new Set([
   'kn-IN',
   'te-IN',
   'ml-IN',
+  'bn-IN',
+  'mr-IN',
+  'gu-IN',
+  'pa-IN',
+  'od-IN',
 ]);

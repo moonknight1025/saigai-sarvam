@@ -265,3 +265,87 @@ test('chat rejects messages with a bad role', async () => {
   assert.equal(response.status, 400);
   assert.equal((await response.json()).error, 'message_invalid');
 });
+
+// --- Translate (Mayura) ------------------------------------------------------
+
+const translateResponse = (text = 'வணக்கம்') =>
+  new Response(JSON.stringify({ translated_text: text, source_language_code: 'en-IN' }), {
+    status: 200,
+    headers: { 'content-type': 'application/json' },
+  });
+
+test('translate forwards to Mayura and returns the translated text', async () => {
+  const fetchImpl = recordingFetch(() => translateResponse('வணக்கம்'));
+  const response = await run(
+    postJson('/v1/translate', {
+      input: 'Hello',
+      source_language_code: 'en-IN',
+      target_language_code: 'ta-IN',
+    }),
+    makeEnv(),
+    { fetchImpl },
+  );
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    translated_text: 'வணக்கம்',
+    source_language_code: 'en-IN',
+  });
+
+  const [call] = fetchImpl.calls;
+  assert.equal(call.url, 'https://api.sarvam.ai/translate');
+  const sent = JSON.parse(call.init.body);
+  assert.equal(sent.model, 'mayura:v1');
+  assert.equal(sent.target_language_code, 'ta-IN');
+  assert.equal(call.init.headers['api-subscription-key'], 'test-key-do-not-leak');
+});
+
+test('translate accepts the new language codes, refuses others and over-long input', async () => {
+  for (const code of ['bn-IN', 'mr-IN', 'gu-IN', 'pa-IN', 'od-IN']) {
+    const ok = await run(
+      postJson('/v1/translate', { input: 'hi', source_language_code: 'en-IN', target_language_code: code }),
+      makeEnv(),
+      { fetchImpl: recordingFetch(() => translateResponse()) },
+    );
+    assert.equal(ok.status, 200, code);
+  }
+  const badSource = await run(
+    postJson('/v1/translate', { input: 'hi', source_language_code: 'fr-FR', target_language_code: 'ta-IN' }),
+    makeEnv(),
+  );
+  assert.equal(badSource.status, 400);
+  assert.equal((await badSource.json()).error, 'language_not_allowed');
+
+  const badTarget = await run(
+    postJson('/v1/translate', { input: 'hi', source_language_code: 'en-IN', target_language_code: 'fr-FR' }),
+    makeEnv(),
+  );
+  assert.equal(badTarget.status, 400);
+
+  const tooLong = await run(
+    postJson('/v1/translate', {
+      input: 'x'.repeat(LIMITS.maxTranslateChars + 1),
+      source_language_code: 'en-IN',
+      target_language_code: 'ta-IN',
+    }),
+    makeEnv(),
+  );
+  assert.equal(tooLong.status, 413);
+
+  const missing = await run(
+    postJson('/v1/translate', { source_language_code: 'en-IN', target_language_code: 'ta-IN' }),
+    makeEnv(),
+  );
+  assert.equal(missing.status, 400);
+  assert.equal((await missing.json()).error, 'input_required');
+});
+
+test('translate upstream failure is relayed without leaking the key', async () => {
+  const failed = await run(
+    postJson('/v1/translate', { input: 'hi', source_language_code: 'en-IN', target_language_code: 'ta-IN' }),
+    makeEnv(),
+    { fetchImpl: recordingFetch(() => new Response('bad key', { status: 403 })) },
+  );
+  assert.equal(failed.status, 502);
+  const text = await failed.text();
+  assert.ok(!text.includes('test-key-do-not-leak'));
+});

@@ -6,6 +6,8 @@
 //  - If the KV usage binding is missing, requests fail CLOSED (503). A missing
 //    binding must not silently disable the daily cap.
 //  - Every response is JSON except a successful /v1/tts, which is audio bytes.
+//  - Four Sarvam products are proxied: Bulbul (tts), Saaras (stt), 105B (chat),
+//    Mayura Translate (translate).
 
 import { ALLOWED_LANGUAGES, ALLOWED_MODELS, LIMITS } from './limits.js';
 
@@ -237,10 +239,50 @@ async function handleChat(request, env, fetchImpl) {
   });
 }
 
+
+async function handleTranslate(request, env, fetchImpl) {
+  const parsed = await readJson(request, LIMITS.maxJsonBytes);
+  if (parsed.tooBig) return fail(413, 'body_too_large', `Max ${LIMITS.maxJsonBytes} bytes.`);
+  if (parsed.invalid) return fail(400, 'invalid_json');
+
+  const { input, source_language_code, target_language_code } = parsed.value ?? {};
+  if (typeof input !== 'string' || input.trim() === '') return fail(400, 'input_required');
+  if (input.length > LIMITS.maxTranslateChars) {
+    return fail(413, 'text_too_long', `Translate accepts at most ${LIMITS.maxTranslateChars} characters.`);
+  }
+  if (!ALLOWED_LANGUAGES.has(source_language_code)) {
+    return fail(400, 'language_not_allowed', [...ALLOWED_LANGUAGES].join(', '));
+  }
+  if (!ALLOWED_LANGUAGES.has(target_language_code)) {
+    return fail(400, 'language_not_allowed', [...ALLOWED_LANGUAGES].join(', '));
+  }
+
+  const upstream = await fetchImpl(`${SARVAM_BASE}/translate`, {
+    method: 'POST',
+    headers: { [KEY_HEADER]: env.SARVAM_API_KEY, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      input,
+      source_language_code,
+      target_language_code,
+      model: 'mayura:v1',
+    }),
+  });
+
+  if (!upstream.ok) return relayError(upstream);
+
+  const data = await upstream.json();
+  if (typeof data?.translated_text !== 'string') return fail(502, 'upstream_no_translation');
+  return json({
+    translated_text: data.translated_text,
+    source_language_code: data.source_language_code ?? source_language_code,
+  });
+}
+
 const ROUTES = {
   '/v1/tts': handleTts,
   '/v1/stt': handleStt,
   '/v1/chat': handleChat,
+  '/v1/translate': handleTranslate,
 };
 
 export async function handleRequest(request, env, deps = {}) {
