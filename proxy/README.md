@@ -17,7 +17,13 @@ Worker; the key never ships in the APK and is never in git.
 | `GET /health` | Liveness + the limits below | none |
 | `POST /v1/tts` | JSON `{text, language_code, speaker}` → `audio/mpeg` | `bulbul:v4-flash` |
 | `POST /v1/stt` | `multipart/form-data` `file` + `language_code` → `{transcript}` | `saaras:v4` |
-| `POST /v1/chat` | JSON `{messages, model?, max_tokens?}` → `{content}` | `/v2/chat/completions` |
+| `POST /v1/chat` | JSON `{messages, model?, max_tokens?}` → `{content, model, fallback}`. If 105B answers 429/5xx or is unreachable, retries once on Token Factory `gemma4` (open weights); the client cannot pick it | `sarvam-105b-conversations`, fallback `gemma4` via `/v2/chat/completions` |
+| `POST /v1/translate` | JSON `{input, source_language_code ('auto' allowed), target_language_code}` → `{translated_text}` | `mayura:v1` |
+| `POST /v1/check` | JSON `{kind: 'rewrite'\|'chips', source, candidate}` → `{pass, probability, threshold}`. The yes/no question is fixed in the proxy; pass needs p ≥ 0.9 | `sarvam-prism` via `/v2/systemone` |
+| `POST /v1/doc/parse` | `multipart/form-data` `file` (JPEG, PNG or PDF, ≤ 4 MB) + optional `language_code` → `{job_id}` | `sarvam-vision-v1` via `/doc-ai/v1/job/parse` |
+| `POST /v1/doc/result` | JSON `{job_id}` → `{status: pending\|completed\|failed, text}`. Waits up to ~12 s inside the Worker | Document AI job status + results |
+
+> **Not yet called live (28 Dec 2026).** `/v1/check`, `/v1/doc/*` and the `gemma4` fallback are covered by mocked tests built from Sarvam's published API reference, but the Worker has not been redeployed with them. Redeploy (`npm run deploy`), then run one real call of each before the demo. Document AI results are read defensively (any block with a `text` field, in page and reading order) because the docs do not publish the results schema.
 
 ## Limits (enforced, from `src/limits.js`)
 
@@ -30,8 +36,10 @@ Worker; the key never ships in the APK and is never in git.
 | `max_tokens` | capped at 512 |
 | Per-client burst | 20 requests/minute |
 | Global daily cap | 300 requests per UTC day |
-| Chat models | `sarvam-105b`, `sarvam-105b-conversations` only |
-| Languages | `ta-IN`, `en-IN`, `hi-IN`, `kn-IN`, `te-IN` only |
+| Chat models | `sarvam-105b`, `sarvam-105b-conversations` only (fallback `gemma4` is chosen by the proxy, never the client) |
+| Prism check text | 2,000 chars across source + candidate; pass at p ≥ 0.9 |
+| Slip upload | 4 MB, JPEG/PNG/PDF; result text capped at 4,000 chars |
+| Languages | the 11 shipped packs: `ta-IN`, `en-IN`, `hi-IN`, `kn-IN`, `te-IN`, `ml-IN`, `bn-IN`, `mr-IN`, `gu-IN`, `pa-IN`, `od-IN` |
 
 Two honest caveats:
 

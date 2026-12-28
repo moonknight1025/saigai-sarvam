@@ -25,13 +25,14 @@ from what was built between 26 and 29 December 2026.
 
 ## What it does
 
-Four ways to get a message across, in the order they were built:
+Five ways to get a message across, in the order they were built:
 
 | Feature | How it works |
 | --- | --- |
 | **Quick Cards** | 20 hospital/bank/emergency/general phrases. Tap a card, it speaks. Audio for all 11 packs is pre-generated with Sarvam Bulbul and bundled (220 clips), so it works with the radio off. |
 | **Word chips** | Tap meanings (PAIN, HEAD, MEDICINE…). Sarvam 105B composes one short English sentence; Sarvam **Mayura** translates it into the selected pack language; **nothing is spoken until the user confirms**. |
 | **Staff speech** | Hold the mic. Saaras v4 transcribes, 105B shortens the reply, and the original transcript always stays visible. Any rewrite that changes a number or dose is thrown away. |
+| **Read a slip** | The clerk hands over a prescription, form or receipt. Pick a photo: Sarvam **Vision** (Document AI) reads it, Mayura puts it in your language, and the same number guard applies. The machine-read original always stays on screen, with a reminder to check doses and amounts with staff. |
 | **Hand signs (prototype)** | 8 static signs from the on-device MediaPipe landmarks, nearest-neighbour with an "unknown" gate. A 52-sample baseline for 5 signs ships in the APK; the other 3 are recorded in-app. Not validated by ISL signers. |
 
 ## Try it
@@ -87,6 +88,10 @@ Why no external ISL dataset is used, and what the baseline scores: [`docs/decisi
 | **Sarvam 105B** (chat) | `sarvam-105b-conversations` | Word chips → one English sentence; simplifying the staff reply | `speech/WordSentenceClient.kt`, `speech/StaffSpeechClient.kt` → proxy `/v1/chat` |
 | **Mayura** (translate) | `mayura:v1` | The word-chip sentence → translated into the selected Indian language, with the same number guard (falls back to English if a number changes) | `speech/WordSentenceClient.kt`, `speech/ProxyClient.kt` → proxy `/v1/translate` |
 
+| **Sarvam Prism** (decisions) | `sarvam-prism` | A second guard after the number guard: a staff rewrite or a word-chip sentence is shown only if Prism says, with p ≥ 0.9, that it kept the meaning and added nothing. If the check cannot run, the generated text is not used | `speech/StaffSpeechClient.kt`, `speech/WordSentenceClient.kt` → proxy `/v1/check` |
+| **Document AI** (Sarvam Vision) | `sarvam-vision-v1` | Read a slip: photo → text | `speech/SlipReader.kt`, `ui/SlipReaderPanel.kt` → proxy `/v1/doc/parse`, `/v1/doc/result` |
+| **Token Factory** (open weights) | `gemma4` | Fallback for word chips and staff rewrites when 105B is overloaded or down, chosen by the proxy only | proxy `src/handler.js` (`handleChat`) |
+
 Sarvam is the whole language layer, not a single call: audio, transcription, sentence generation **and translation** all come from it. The API key lives only in the Cloudflare Worker (`wrangler secret`), with rate limits, size limits and a daily cap in [`proxy/src/limits.js`](proxy/src/limits.js).
 
 ## Screenshots
@@ -105,9 +110,10 @@ All four are from a physical **Samsung S20 FE (SM-G781B, Android 13)**, not a mo
 
 1. **Nine of the 11 packs are unreviewed.** Hindi, Kannada, Telugu, Malayalam, Bengali, Marathi, Gujarati, Punjabi and Odia were machine-drafted for the hackathon (Sarvam Translate) and have never been read by a native speaker; the app labels unreviewed packs on screen. English and Tamil wording have been reviewed (Tamil by a native speaker, 28 Dec 2026).
 2. **Signs are an unvalidated prototype.** Eight static shapes, nearest-neighbour on raw landmarks. Only **5 of the 8** signs ship samples (52 total; leave-one-out 52/52 on those five — a separability check, not a claim for other signers); the other three say "train needed" until recorded. **`where-atm` and `have-pain-here` overlap in feature space** (closest pair MSE 0.0045, below the 0.02 gate) because both are an open hand near the head and wrist-normalisation removes position — see the sign-data note. Signs that differ by *movement* will collapse into another class. No ISL signer has checked them. No external ISL dataset is used — the landmark-format candidate on Hugging Face is empty (only `.gitattributes`), and the image datasets are alphabet labels.
-3. **The number guard checks numbers, not meaning.** It refuses a rewrite that changes a figure ("500 mg"); in testing the model still added a clause that was only implied. The original transcript is always shown for that reason.
-4. **The proxy caps are approximate.** They are KV counters, eventually consistent under concurrency.
-5. **No iOS, no web, no continuous ISL grammar**, and no medical or legal advice.
+3. **The number guard checks numbers, not meaning, so Prism now checks meaning.** The number guard refuses a rewrite that changes a figure ("500 mg"); in testing the model still added a clause that was only implied. Since 28 Dec a Sarvam Prism yes/no check must also pass (p ≥ 0.9) before a rewrite is shown. Prism is a model too, so the original transcript is still always shown. The Prism check, the slip reader and the `gemma4` fallback are tested against mocks only; they have not yet been called live or run on a device.
+4. **Slip reading is machine OCR.** Handwritten prescriptions will often misread. A translation that changes any number is dropped, and the screen tells the user to confirm every dose and amount with staff. The 12 strings added for these features are machine-drafted in every pack, Tamil included, and need native review.
+5. **The proxy caps are approximate.** They are KV counters, eventually consistent under concurrency.
+6. **No iOS, no web, no continuous ISL grammar**, and no medical or legal advice.
 
 ## Existing before the hackathon
 
@@ -173,6 +179,7 @@ Work added after the baseline tag. Each entry is committed only once it builds a
 | **M5 — language packs** | packs are data: `res/raw/packs.json` (id, BCP-47 code, native label, Bulbul speaker, `reviewed` flag) + per-language wording in `phrases.json`/`words.json` + screen text in `values-*`. Eleven packs ship — **10 Indian languages** (Tamil, Hindi, Kannada, Telugu, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia) plus English first. Adding a language is now data + audio, not code. **The nine non-English/Tamil packs are unreviewed by native speakers** and the app says so on screen; English and Tamil wording are reviewed. | done, **verified on device** |
 | **M4 — words to sentence** | 12 neutral word chips (`res/raw/words.json`) → `sarvam-105b-conversations` returns one short sentence → **user must press "Speak it"** before `bulbul:v4-flash` is called; generated MP3 played from memory via `ByteArrayMediaDataSource` (no temp file) | built, **verified on device (SM-G781B)** |
 | **UI polish (hackathon)** | three tabs (Bridge / Cards / Words), app mark in the header, native-label language chips, hand-tracking + confidence + speech status merged from three bordered cards into one strip, softer 1dp borders, tighter cards. Screen text follows the selected pack, not the system locale. | done, **verified on device** |
+| **Aram guards + slip reader (28 Dec)** | Sarvam Prism meaning check on staff rewrites and word chips (fail closed); Token Factory `gemma4` fallback in the proxy; Read a slip with Sarvam Vision + Mayura + number guard. 18 new proxy tests (38 total), `SlipTextTest` added, `check_m1.py` passes | built; **not yet redeployed, compiled with Gradle or run on a device** |
 | Toolchain portability: `build-debug.sh` / `.bat` no longer hardcode one machine's JDK path; both honour `SAIGAI_JDK` | done |
 | README split into inherited vs hackathon work; measured lint/APK figures replacing estimates | done |
 
