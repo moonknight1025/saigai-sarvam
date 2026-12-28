@@ -85,6 +85,7 @@
     <string name="sign_no_hand">கை தெரியவில்லை — முதலில் கையைக் கேமராவுக்குக் காட்டுங்கள்.</string>
     <string name="sign_capture">மாதிரி பதிவு செய்</string>
     <string name="sign_clear">பதிவுகளை அழி</string>
+    <string name="sign_export">பதிவுகளை ஏற்றுமதி செய்</string>
     <string name="sign_saved">இந்த அமர்வில் பதிவானவை: %1$d</string>
     <string name="sign_done">முடிந்தது</string>
     <string name="sign_recognised">சைகை: %1$s</string>

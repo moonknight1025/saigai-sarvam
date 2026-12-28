@@ -30,6 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "app" / "src" / "main" / "res"
 ASSETS_AUDIO = ROOT / "app" / "src" / "main" / "assets" / "audio"
+ASSETS_SIGNS = ROOT / "app" / "src" / "main" / "assets" / "signs.json"
 CATALOG = RES / "raw" / "phrases.json"
 STRINGS_EN = RES / "values" / "strings.xml"
 STRINGS_TA = RES / "values-ta" / "strings.xml"
@@ -297,6 +298,63 @@ def check_card_audio(phrases: list[dict]) -> None:
         print("card audio: " + str(len(phrases) * len(PACK_IDS)) + " clips bundled for packs " + ", ".join(PACK_IDS))
 
 
+def check_sign_baseline(phrases: list[dict]) -> None:
+    """Validate the bundled sign-sample baseline (assets/signs.json).
+
+    The baseline is 3 recorded signs so a fresh install can recognise something.
+    A sample whose landmarks are not wrist-relative and unit-radius would never
+    match live frames, so the shape is checked rather than trusted.
+    """
+    if not ASSETS_SIGNS.is_file():
+        fail("no bundled sign baseline: app/src/main/assets/signs.json missing")
+        return
+    try:
+        raw = json.loads(ASSETS_SIGNS.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as error:
+        fail(f"assets/signs.json is not valid JSON: {error}")
+        return
+
+    check(raw.get("version") == 1, f"signs.json version is {raw.get('version')}, expected 1")
+    check(
+        str(raw.get("review_status", "")).startswith("recorded-in-app"),
+        "signs.json review_status must stay honest (recorded-in-app-...)",
+    )
+    samples = raw.get("samples")
+    check(isinstance(samples, list) and len(samples) > 0, "signs.json has no samples")
+    if not isinstance(samples, list):
+        return
+
+    phrase_ids = {phrase.get("id") for phrase in phrases}
+    bad_labels: list[str] = []
+    bad_features: list[str] = []
+    for index, sample in enumerate(samples):
+        if not isinstance(sample, dict):
+            bad_features.append(f"sample {index}: not an object")
+            continue
+        label = sample.get("label")
+        if label not in phrase_ids:
+            bad_labels.append(f"sample {index}: {label!r}")
+        features = sample.get("features")
+        if not isinstance(features, list) or len(features) != 42:
+            bad_features.append(f"sample {index}: features length "
+                                f"{len(features) if isinstance(features, list) else 'missing'}")
+            continue
+        if abs(features[0]) > 1e-4 or abs(features[1]) > 1e-4:
+            bad_features.append(f"sample {index}: wrist not at origin")
+            continue
+        radius = max(
+            (features[i * 2] ** 2 + features[i * 2 + 1] ** 2) ** 0.5 for i in range(21)
+        )
+        if abs(radius - 1.0) > 1e-3:
+            bad_features.append(f"sample {index}: hand radius {radius:.4f} is not 1")
+
+    check(not bad_labels, f"signs.json labels not in the phrase catalog: {bad_labels[:5]}")
+    check(not bad_features, f"signs.json has malformed features: {bad_features[:5]}")
+    if not bad_labels and not bad_features:
+        labels = sorted({sample["label"] for sample in samples})
+        print(f"sign baseline: {len(samples)} samples across {len(labels)} signs: {', '.join(labels)}")
+
+
 def main() -> int:
     global PACK_IDS
     PACK_IDS = [entry["id"] for entry in json.loads(PACKS.read_text(encoding="utf-8"))["packs"]]
@@ -305,6 +363,7 @@ def main() -> int:
     check_string_parity()
     phrases = check_catalog()
     check_card_audio(phrases)
+    check_sign_baseline(phrases)
     check_string_references()
     check_manifest()
     check_merged_manifest()

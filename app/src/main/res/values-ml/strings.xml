@@ -68,6 +68,7 @@
     <string name="sign_no_hand">കൈ കണ്ടെത്തിയില്ല — ആദ്യം കൈ ക്യാമറയ്ക്ക് കാണിക്കുക.</string>
     <string name="sign_capture">മാതൃക ക്യാപ്ചർ ചെയ്യുക</string>
     <string name="sign_clear">റെക്കോർഡിംഗുകൾ മായ്ക്കുക</string>
+    <string name="sign_export">റെക്കോർഡിംഗുകൾ കയറ്റുമതി ചെയ്യുക</string>
     <string name="sign_saved">ഈ സെഷനിൽ ക്യാപ്ചർ ചെയ്തത്: %1$d</string>
     <string name="sign_done">കഴിഞ്ഞു</string>
     <string name="sign_recognised">അടയാളം: %1$s</string>

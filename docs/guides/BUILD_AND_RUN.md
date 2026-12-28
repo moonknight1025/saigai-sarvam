@@ -76,6 +76,27 @@ $ANDROID_HOME/build-tools/35.0.0/aapt2 dump badging app/build/outputs/apk/debug/
 # expected: CAMERA and the generated DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION, nothing else
 ```
 
+## Sign samples (hackathon M6)
+
+The APK ships a baseline of 33 samples for three signs in
+`app/src/main/assets/signs.json` (`have-fever`, `have-pain-here`, `thank-you`).
+Why no external ISL dataset is used: [`../decisions/DESIGN_NOTE_sign_data.md`](../decisions/DESIGN_NOTE_sign_data.md).
+
+```bash
+python scripts/eval_signs.py        # leave-one-out accuracy + gate margins (33/33 expected)
+```
+
+To grow the baseline:
+
+1. In the app, tap **Record sign samples**, pick a sign, hold it steady, tap
+   **Capture sample** ~10 times. Samples live only in app storage (`files/signs.json`).
+2. Tap **Export recordings** and share/copy the JSON, or pull it over USB:
+   ```bash
+   adb exec-out run-as org.yazhi.saigai cat files/signs.json > signs.json
+   ```
+3. Commit it over `app/src/main/assets/signs.json`, then run `check_m1.py` and
+   `eval_signs.py` before claiming the new samples work.
+
 ## Static checks (no Android SDK needed)
 
 ```bash

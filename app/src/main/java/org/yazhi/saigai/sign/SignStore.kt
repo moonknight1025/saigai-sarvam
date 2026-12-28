@@ -69,7 +69,18 @@ class SignStore(private val context: Context) {
             if (file.isFile) SignSampleJson.parse(file.readText()) else emptyList()
         }.getOrDefault(emptyList())
 
-        return bundled + recorded
+        // A baseline sample that was later re-recorded identically must not be counted
+        // twice; dedupe keeps the on-screen sample count honest.
+        return (bundled + recorded).distinct()
+    }
+
+    /**
+     * JSON of only the user's own in-app recordings — what an export should share,
+     * not the shipped baseline. Null when nothing has been recorded.
+     */
+    fun recordedJson(): String? {
+        val recorded = loadRecorded()
+        return if (recorded.isEmpty()) null else SignSampleJson.write(recorded)
     }
 
     fun append(sample: SignSample): List<SignSample> {

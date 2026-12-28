@@ -70,6 +70,7 @@
     <string name="sign_no_hand">हाथ नहीं दिखा — पहले हाथ कैमरे के सामने रखें।</string>
     <string name="sign_capture">नमूना कैप्चर करें</string>
     <string name="sign_clear">रिकॉर्डिंग मिटाएँ</string>
+    <string name="sign_export">रिकॉर्डिंग निर्यात करें</string>
     <string name="sign_saved">इस सत्र में कैप्चर किए: %1$d</string>
     <string name="sign_done">हो गया</string>
     <string name="sign_recognised">संकेत: %1$s</string>

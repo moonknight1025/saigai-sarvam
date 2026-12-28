@@ -70,6 +70,7 @@
     <string name="sign_no_hand">ಕೈ ಕಾಣುತ್ತಿಲ್ಲ — ಮೊದಲು ಕೈಯನ್ನು ಕ್ಯಾಮರಾಗೆ ತೋರಿಸಿ.</string>
     <string name="sign_capture">ಮಾದರಿ ಕ್ಯಾಪ್ಚರ್ ಮಾಡಿ</string>
     <string name="sign_clear">ರೆಕಾರ್ಡಿಂಗ್ ಅಳಿಸಿ</string>
+    <string name="sign_export">ರೆಕಾರ್ಡಿಂಗ್‌ಗಳನ್ನು ರಫ್ತು ಮಾಡಿ</string>
     <string name="sign_saved">ಈ ಅವಧಿಯಲ್ಲಿ ಸೆರೆಹಿಡಿದವು: %1$d</string>
     <string name="sign_done">ಮುಗಿಯಿತು</string>
     <string name="sign_recognised">ಸಂಕೇತ: %1$s</string>

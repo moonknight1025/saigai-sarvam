@@ -85,6 +85,7 @@
     <string name="sign_no_hand">No hand detected — show your hand to the camera first.</string>
     <string name="sign_capture">Capture sample</string>
     <string name="sign_clear">Clear recordings</string>
+    <string name="sign_export">Export recordings</string>
     <string name="sign_saved">Captured this session: %1$d</string>
     <string name="sign_done">Done</string>
     <string name="sign_recognised">Sign: %1$s</string>

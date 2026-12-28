@@ -1,12 +1,12 @@
 package org.yazhi.saigai.ui
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.graphics.PointF
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
@@ -69,6 +69,7 @@ fun SignRecorderDialog(
     var selected by remember { mutableStateOf(signIds.first()) }
     var counts by remember { mutableStateOf(store.load().groupingBy { it.label }.eachCount()) }
     var saved by remember { mutableStateOf(0) }
+    var hasRecordings by remember { mutableStateOf(store.recordedJson() != null) }
 
     // A Dialog renders in its own window, so LocalContext overrides from
     // LocalizedContent do not reach it. Resolve strings from a context built for this
@@ -124,6 +125,7 @@ fun SignRecorderDialog(
                             store.append(SignSample(selected, features.toList()))
                             counts = store.load().groupingBy { it.label }.eachCount()
                             saved += 1
+                            hasRecordings = true
                             onSamplesChanged()
                         },
                         modifier = Modifier.fillMaxWidth(),
@@ -132,15 +134,43 @@ fun SignRecorderDialog(
                     }
                 }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                // FlowRow, not Row: the Tamil export label is long and was squeezed
+                // into a one-word-wide vertical column beside Clear recordings.
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.Center,
+                ) {
                     TextButton(
                         onClick = {
                             store.clearRecorded()
                             counts = store.load().groupingBy { it.label }.eachCount()
+                            hasRecordings = false
                             onSamplesChanged()
                         },
                     ) {
                         Text(strings.getString(R.string.sign_clear))
+                    }
+                    if (hasRecordings) {
+                        // Samples live only in app storage, lost on a fresh install.
+                        // Export shares the JSON so a baseline can be committed.
+                        TextButton(
+                            onClick = {
+                                val json = store.recordedJson() ?: return@TextButton
+                                val send = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_SUBJECT, "Saigai sign samples")
+                                    putExtra(Intent.EXTRA_TEXT, json)
+                                }
+                                // LocalizedContent hands down a configuration context, not
+                                // an Activity — without NEW_TASK this throws
+                                // "Calling startActivity() from outside of an Activity".
+                                val chooser = Intent.createChooser(send, null)
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                baseContext.startActivity(chooser)
+                            },
+                        ) {
+                            Text(strings.getString(R.string.sign_export))
+                        }
                     }
                     if (saved > 0) {
                         Text(
