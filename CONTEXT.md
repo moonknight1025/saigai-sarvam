@@ -39,6 +39,10 @@ build on `06b878e` + the sign baseline; all five Indian languages shipped):
   Verified on the S20 FE: live preview stays visible with Capture enabled.
 - Dedupe: pushing the same samples into app storage alongside the baselined
   copy keeps the count at 11 (no double counting).
+- Launcher icon updated to match the in-app mark: white open hand on flat
+  `#0B3D91`, amber waves removed, adaptive foreground/background, monochrome and
+  the API 24-25 `mipmap-anydpi` fallbacks all rewritten. Verified on the S20 FE
+  App info screen (new icon shown); README icon re-rendered from the new shapes.
 - Language chips now list **English first**, then தமிழ், हिन्दी, ಕನ್ನಡ, తెలుగు, മലയാളം,
   and English is the default pack on first launch (`packs.json` order; device-checked
   on the S20 FE, `LanguagePackTest` updated).

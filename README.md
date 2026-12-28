@@ -1,11 +1,11 @@
-<img src="docs/screenshots/app-icon.png" width="96" height="96" align="right" alt="Saigai app icon: white open hand with two amber sound waves on blue" />
+<img src="docs/screenshots/app-icon.png" width="96" height="96" align="right" alt="Saigai app icon: white open hand on deep blue" />
 
 # Saigai (சைகை)
 
 An Android app for a Deaf person at a hospital or bank counter where no interpreter exists. The Deaf person gets Tamil (or Hindi, Kannada, Telugu, English) out loud; the staff member's speech comes back as large captions.
 
-The launcher icon (`res/drawable/ic_launcher_foreground.xml`, adaptive icon) is an
-open hand plus two sound waves: sign in, speech out.
+The launcher icon (`res/drawable/ic_launcher_foreground.xml`, adaptive icon) is the
+same white open hand on deep blue as the in-app mark: sign in, speech out.
 
 - **Android only.** No iOS, no web, no continuous ISL grammar.
 - **Not** a certified interpreter and **not** a medical or legal tool.
