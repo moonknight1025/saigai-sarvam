@@ -70,7 +70,7 @@ the demo hand drifts, prefer THANK_YOU or FEVER.)
 
 ## 1:50–2:00 — Languages and close
 
-Swipe the language chips: தமிழ் · English · हिन्दी · ಕನ್ನಡ · తెలుగు · മലയാളം.
+Swipe the language chips: English · தமிழ் · हिन्दी · ಕನ್ನಡ · తెలుగు · മലയാളം.
 Tap one and show the whole screen change.
 
 > "Six packs, five Indian languages. Hindi, Kannada, Telugu and Malayalam are

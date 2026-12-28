@@ -1,22 +1,22 @@
 {
   "version": 1,
-  "default": "ta",
+  "default": "en",
   "review_status": "pending-native-review",
   "review_note": "Tamil and English wording is inherited from M0 and still pending ISL + native review. Hindi, Kannada and Telugu text was added during the hackathon and is UNREVIEWED by native speakers.",
   "packs": [
-    {
-      "id": "ta",
-      "code": "ta-IN",
-      "label": "தமிழ்",
-      "speaker": "nila_ta_customer",
-      "reviewed": false
-    },
     {
       "id": "en",
       "code": "en-IN",
       "label": "English",
       "speaker": "ishita_en_customer",
       "reviewed": true
+    },
+    {
+      "id": "ta",
+      "code": "ta-IN",
+      "label": "தமிழ்",
+      "speaker": "nila_ta_customer",
+      "reviewed": false
     },
     {
       "id": "hi",
