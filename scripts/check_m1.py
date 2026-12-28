@@ -129,6 +129,13 @@ def check_string_parity() -> None:
                 value.replace("%1$s", "").replace("%1$d", "").strip() != "",
                 f"values-{pack_id} string '{key}' is only a placeholder",
             )
+            if key == "hand_model_missing":
+                # Machine translation once turned 'hand_landmarker.task' into a
+                # translated filename; the string must keep the real asset path.
+                check(
+                    "assets/hand_landmarker.task" in value,
+                    f"values-{pack_id} hand_model_missing must name assets/hand_landmarker.task: {value!r}",
+                )
 
 
 def check_packs() -> list[dict]:

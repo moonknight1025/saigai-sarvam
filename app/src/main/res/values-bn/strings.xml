@@ -19,7 +19,7 @@
     <string name="hand_tracking_title">হাতের নির্দেশ</string>
     <string name="hand_none">ফ্রেমে কোনো হাত নেই।</string>
     <string name="hand_detected">হাতের লেখায় লেখা: %1$d</string>
-    <string name="hand_model_missing">হ্যাণ্ড মডেলটি একত্রিত করা হয়নি (assets/hand_landmarker.কাজ।</string>
+    <string name="hand_model_missing">হ্যান্ড মডেলটি বান্ডল করা হয়নি (assets/hand_landmarker.task).</string>
     <string name="hand_failed">হাত ট্র্যাকিং উপলব্ধ নয়।</string>
     <string name="hand_idle">ক্যামেরা বন্ধ।</string>
     <string name="hand_sign_prototype">সাইন রিকগনিশন ডিভাইসে চলে; এটি একটি প্রোটোটাইপ এবং আইএসএল-প্রত্যয়িত নয়।</string>

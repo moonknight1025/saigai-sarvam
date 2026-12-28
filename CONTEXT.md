@@ -54,6 +54,17 @@ build on `06b878e` + the sign baseline; all five Indian languages shipped):
   `#0B3D91`, amber waves removed, adaptive foreground/background, monochrome and
   the API 24-25 `mipmap-anydpi` fallbacks all rewritten. Verified on the S20 FE
   App info screen (new icon shown); README icon re-rendered from the new shapes.
+- **0.3.1 physically verified on the S20 FE** (2026-12-28): installed over 0.2.0,
+  launched in English; all five new chips (বাংলা, मराठी, ગુજરાતી, ਪੰਜਾਬੀ, ଓଡ଼ିଆ)
+  render their scripts, UI strings and unreviewed banner; Odia word chips composed
+  "ଯନ୍ତ୍ରଣା ପାଇଁ ମୋତେ ଔଷଧ ଆବଶ୍ୟକ।" via 105B + Mayura, "କହିଦିଅନ୍ତୁ।" started
+  MediaPlayer and completed; camera flip works; 0 app crashes. Two translation
+  bugs found on the phone were fixed in 0.3.1: `hand_model_missing` had the
+  asset filename translated in all five new locales (now guarded by
+  `check_m1.py`), and Odia `tts_ready` contained a stray English "output".
+  Release [v0.3.1-hackathon](https://github.com/moonknight1025/saigai-sarvam/releases/tag/v0.3.1-hackathon)
+  (versionCode 4, SHA-256 `727a04c8…f6da2d4d3`, 60 MB) is the current one;
+  v0.3.0 marked pre-release. README + live page point at 0.3.1.
 - **Release 0.3.0 published:** [v0.3.0-hackathon](https://github.com/moonknight1025/saigai-sarvam/releases/tag/v0.3.0-hackathon)
   (`saigai-0.3.0-hackathon-arm64-debug.apk`, 60 MB, versionCode 3, SHA-256
   `6e7e377b…d8da20380`). Verified on an Android 15 x86_64 emulator: launch, English

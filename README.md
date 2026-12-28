@@ -40,11 +40,11 @@ Four ways to get a message across, in the order they were built:
 
 **No build needed — install the released APK:**
 
-[**Download Saigai 0.3.0 — 10 Indian languages + Mayura (arm64)**](https://github.com/moonknight1025/saigai-sarvam/releases/download/v0.3.0-hackathon/saigai-0.3.0-hackathon-arm64-debug.apk) · [release page](https://github.com/moonknight1025/saigai-sarvam/releases/tag/v0.3.0-hackathon)
+[**Download Saigai 0.3.1 — 10 Indian languages + Mayura (arm64)**](https://github.com/moonknight1025/saigai-sarvam/releases/download/v0.3.1-hackathon/saigai-0.3.1-hackathon-arm64-debug.apk) · [release page](https://github.com/moonknight1025/saigai-sarvam/releases/tag/v0.3.1-hackathon)
 
-- 60 MB, `versionCode 3` / `0.3.0-hackathon`, debug-signed, Android 8+ **arm64** phone (tested on a Samsung S20 FE, Android 13; 0.3.0 checked on an Android 15 emulator).
+- 60 MB, `versionCode 4` / `0.3.1-hackathon`, debug-signed, Android 8+ **arm64** phone (verified on a Samsung S20 FE, Android 13, and an Android 15 emulator).
 - Open the APK on the phone, allow "install unknown apps" when prompted, then grant **camera** and **microphone** on first launch.
-- SHA-256: `6e7e377b85d41cb2aa5b7e09406412e23697f5cf496b5ab37d0daa5d8da20380`.
+- SHA-256: `727a04c8342b06786d43a48964f1d82a03bbdb7f7d8a55aa1934d42f6da2d4d3`.
 
 Build it yourself:
 

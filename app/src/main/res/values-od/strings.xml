@@ -19,7 +19,7 @@
     <string name="hand_tracking_title">ହାତ-ଅନୁସରଣ</string>
     <string name="hand_none">ଫ୍ରେମ୍‌ରେ କୌଣସି ହାତ ନାହିଁ।</string>
     <string name="hand_detected">ହ୍ୟାଣ୍ଡ ଟ୍ରାକ୍ଡ୍: %1$d</string>
-    <string name="hand_model_missing">ହ୍ୟାଣ୍ଡ ମଡେଲ ବଣ୍ଡଲ୍ ହୋଇନାହିଁ (assets/hand_landmarker.କାର୍ଯ୍ୟ।</string>
+    <string name="hand_model_missing">ହ୍ୟାଣ୍ଡ ମଡେଲ ବଣ୍ଡଲ୍ ହୋଇନାହିଁ (assets/hand_landmarker.task).</string>
     <string name="hand_failed">ହାତ ଟ୍ରାକିଂ ଉପଲବ୍ଧ ନାହିଁ।</string>
     <string name="hand_idle">କ୍ୟାମେରା ବନ୍ଦ ଅଛି।</string>
     <string name="hand_sign_prototype">ସଙ୍କେତ ଚିହ୍ନାଣି ଡିଭାଇସ୍‌ରେ ଚାଲେ; ଏହା ଏକ ମଡେଲ ଏବଂ ଆଇ.ଏସ୍‌.ଏଲ୍‌.- ଅନୁମୋଦିତ ନୁହେଁ।</string>
@@ -58,7 +58,7 @@
     <string name="card_speaks">କହୁଛନ୍ତି: %1$s</string>
     <string name="tts_voice_missing">ଏହି ଡିଭାଇସ୍‌ରେ ଏହି ଭାଷା ପାଇଁ କୌଣସି ସ୍ୱର ଉପଲବ୍ଧ ନାହିଁ।</string>
     <string name="tts_unavailable">ଏହି ଡିଭାଇସ୍‌ରେ ବକ୍ତୃତୁ ପ୍ରକ୍ଷେପଣ ଉପଲବ୍ଧ ନାହିଁ।</string>
-    <string name="tts_ready">ବାଚକoutput ପ୍ରସ୍ତୁତ।</string>
+    <string name="tts_ready">ବାଣୀ ନିର୍ଗମ ପ୍ରସ୍ତୁତ।</string>
     <string name="tts_initialising">ବକ୍ତୃତୁ ପ୍ରସ୍ତୁତ କରିବା…</string>
     <string name="tab_words">ଶବ୍ଦ</string>
     <string name="translation_unreviewed">ଅନୁବାଦ ଜଣେ ସ୍ଥାନୀୟ ବକ୍ତାଙ୍କ ଦ୍ୱାରା ଯାଞ୍ଚ କରାଯାଇନାହିଁ।</string>

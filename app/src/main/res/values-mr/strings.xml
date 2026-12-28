@@ -19,7 +19,7 @@
     <string name="hand_tracking_title">हस्तसंकेत</string>
     <string name="hand_none">फ्रेममध्ये हात नाही.</string>
     <string name="hand_detected">हस्तलिखित: %1$d</string>
-    <string name="hand_model_missing">हाताचे मॉडेल बंडल केलेले नाही (assets/hand_landmarker.कार्य).</string>
+    <string name="hand_model_missing">हाताचे मॉडेल बंडल केलेले नाही (assets/hand_landmarker.task).</string>
     <string name="hand_failed">हस्त ट्रॅकिंग उपलब्ध नाही.</string>
     <string name="hand_idle">कॅमेरा बंद आहे.</string>
     <string name="hand_sign_prototype">चिन्ह ओळख ऑन-डिव्हाइस चालते; ते एक प्रोटोटाइप आहे आणि आय.एस.एल.-मान्यताप्राप्त नाही.</string>

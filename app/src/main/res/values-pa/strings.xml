@@ -19,7 +19,7 @@
     <string name="hand_tracking_title">ਹੱਥਾਂ ਦੀ ਅਗਵਾਈ</string>
     <string name="hand_none">ਫਰੇਮ ਵਿੱਚ ਕੋਈ ਹੱਥ ਨਹੀਂ ਹੈ।</string>
     <string name="hand_detected">ਹੱਥਾਂ ਦਾ ਟਰੈਕ ਕੀਤਾ ਗਿਆ: %1$d</string>
-    <string name="hand_model_missing">ਹੱਥ ਮਾਡਲ ਬੰਡਲ ਨਹੀਂ ਹੈ (assets/hand_landmarker.ਕਾਰਜ)।</string>
+    <string name="hand_model_missing">ਹੱਥ ਮਾਡਲ ਬੰਡਲ ਨਹੀਂ ਹੈ (assets/hand_landmarker.task).</string>
     <string name="hand_failed">ਹੱਥ ਟਰੈਕਿੰਗ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।</string>
     <string name="hand_idle">ਕੈਮਰਾ ਬੰਦ ਹੈ।</string>
     <string name="hand_sign_prototype">ਦਸਤਖਤ ਦੀ ਪਛਾਣ ਡਿਵਾਈਸ \'ਤੇ ਚੱਲਦੀ ਹੈ; ਇਹ ਇੱਕ ਪ੍ਰੋਟੋਟਾਈਪ ਹੈ ਅਤੇ ਆਈਐੱਸਐੱਲ-ਪ੍ਰਮਾਣਿਤ ਨਹੀਂ ਹੈ।</string>

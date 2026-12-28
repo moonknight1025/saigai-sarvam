@@ -19,7 +19,7 @@
     <string name="hand_tracking_title">હાથની ગતિ-નિરીક્ષણ</string>
     <string name="hand_none">ફ્રેમમાં કોઈ હાથ નથી.</string>
     <string name="hand_detected">હાથ ટ્રેક કરેલ: %1$d</string>
-    <string name="hand_model_missing">હેન્ડ મોડેલ બંડલ નથી (assets/hand_landmarker.કાર્ય).</string>
+    <string name="hand_model_missing">હેન્ડ મોડેલ બંડલ નથી (assets/hand_landmarker.task).</string>
     <string name="hand_failed">હાથ ટ્રેકિંગ ઉપલબ્ધ નથી.</string>
     <string name="hand_idle">કેમેરા બંધ છે.</string>
     <string name="hand_sign_prototype">સાઇન રેકગ્નિશન ઉપકરણ પર ચાલે છે; તે એક પ્રોટોટાઇપ છે અને આઈએસએલ-મંજૂર નથી.</string>
