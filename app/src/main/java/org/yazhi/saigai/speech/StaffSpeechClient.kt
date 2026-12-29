@@ -146,7 +146,7 @@ class StaffSpeechClient(
      * staff member's words is not.
      */
     private fun simplifySafely(transcript: String): Simplified {
-        val languageName = if (languageCode.startsWith("ta")) "Tamil" else "English"
+        val languageName = ReplySimplifier.languageName(languageCode)
         return try {
             val raw = ReplySimplifier.normalise(
                 client.simplify(transcript, ReplySimplifier.systemPrompt(languageName))

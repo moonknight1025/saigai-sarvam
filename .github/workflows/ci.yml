@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Proxy tests (node)
+        run: cd proxy && npm ci && npm test
+
+      - name: Static checks (catalog, 11 locales, audio, manifest, sign baseline)
+        run: python3 scripts/check_m1.py
+
+      - name: Sign baseline evaluation
+        run: python3 scripts/eval_signs.py
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Android unit tests and lint
+        run: ./gradlew :app:testDebugUnitTest :app:lintDebug --no-daemon --console=plain

@@ -117,4 +117,26 @@ class ReplySimplifierTest {
     fun `blank translation falls back to the original`() {
         assertEquals("Need medicine for pain", ReplySimplifier.translatedOrOriginal("Need medicine for pain", "   "))
     }
+
+
+    @Test
+    fun `languageName maps every shipped pack code to its English name`() {
+        val expected = mapOf(
+            "ta-IN" to "Tamil",
+            "en-IN" to "English",
+            "hi-IN" to "Hindi",
+            "kn-IN" to "Kannada",
+            "te-IN" to "Telugu",
+            "ml-IN" to "Malayalam",
+            "bn-IN" to "Bengali",
+            "mr-IN" to "Marathi",
+            "gu-IN" to "Gujarati",
+            "pa-IN" to "Punjabi",
+            "od-IN" to "Odia",
+            "xx-IN" to "English",
+        )
+        expected.forEach { (code, name) ->
+            assertEquals("languageName($code)", name, ReplySimplifier.languageName(code))
+        }
+    }
 }

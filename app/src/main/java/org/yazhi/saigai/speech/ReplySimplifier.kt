@@ -14,6 +14,24 @@ object ReplySimplifier {
     const val CHECK_REWRITE = "rewrite"
     const val CHECK_CHIPS = "chips"
 
+    /**
+     * English name of a shipped pack language code, so the 105B prompt asks for a
+     * rewrite in the selected language rather than only Tamil/English.
+     */
+    fun languageName(languageCode: String): String = when (languageCode.substringBefore('-')) {
+        "ta" -> "Tamil"
+        "hi" -> "Hindi"
+        "kn" -> "Kannada"
+        "te" -> "Telugu"
+        "ml" -> "Malayalam"
+        "bn" -> "Bengali"
+        "mr" -> "Marathi"
+        "gu" -> "Gujarati"
+        "pa" -> "Punjabi"
+        "od" -> "Odia"
+        else -> "English"
+    }
+
     private val NUMERIC = Regex("""\d+(?:[.,]\d+)?""")
     private val WHITESPACE = Regex("""\s+""")
 
