@@ -81,6 +81,7 @@
     <string name="slip_notice">മരുന്നുകുറിപ്പ്, ഫോം അല്ലെങ്കിൽ രസീതിന്റെ ഫോട്ടോ തിരഞ്ഞെടുക്കുക. ആ ഫോട്ടോ മാത്രം ഞങ്ങളുടെ പ്രോക്സി വഴി Sarvam-ലേക്ക് പോകുന്നു.</string>
     <string name="slip_pick">ഫോട്ടോ തിരഞ്ഞെടുക്കുക</string>
     <string name="slip_reading">കുറിപ്പ് വായിക്കുന്നു…</string>
+    <string name="slip_summary">സാരാംശം</string>
     <string name="slip_original">കുറിപ്പിലുള്ളത്</string>
     <string name="slip_translated">നിങ്ങളുടെ ഭാഷയിൽ</string>
     <string name="slip_translate_skipped">വിവർത്തനത്തിൽ സംഖ്യ മാറി, അല്ലെങ്കിൽ കുറിപ്പ് വളരെ നീളമുള്ളതായിരുന്നു; അതിനാൽ അസൽ പാഠം മാത്രം കാണിക്കുന്നു.</string>

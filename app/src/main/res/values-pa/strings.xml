@@ -81,6 +81,7 @@
     <string name="slip_notice">ਦਵਾਈ ਦੀ ਪਰਚੀ, ਫ਼ਾਰਮ ਜਾਂ ਰਸੀਦ ਦੀ ਫ਼ੋਟੋ ਚੁਣੋ। ਸਿਰਫ਼ ਉਹੀ ਫ਼ੋਟੋ ਸਾਡੇ ਪ੍ਰੌਕਸੀ ਰਾਹੀਂ Sarvam ਨੂੰ ਭੇਜੀ ਜਾਂਦੀ ਹੈ।</string>
     <string name="slip_pick">ਫ਼ੋਟੋ ਚੁਣੋ</string>
     <string name="slip_reading">ਪਰਚੀ ਪੜ੍ਹੀ ਜਾ ਰਹੀ ਹੈ…</string>
+    <string name="slip_summary">ਸਾਰ</string>
     <string name="slip_original">ਪਰਚੀ ਉੱਤੇ ਲਿਖਿਆ</string>
     <string name="slip_translated">ਤੁਹਾਡੀ ਭਾਸ਼ਾ ਵਿੱਚ</string>
     <string name="slip_translate_skipped">ਅਨੁਵਾਦ ਵਿੱਚ ਕੋਈ ਨੰਬਰ ਬਦਲ ਗਿਆ ਜਾਂ ਪਰਚੀ ਬਹੁਤ ਲੰਮੀ ਸੀ, ਇਸ ਲਈ ਸਿਰਫ਼ ਮੂਲ ਲਿਖਤ ਦਿਖਾਈ ਗਈ ਹੈ।</string>

@@ -122,6 +122,20 @@ fun SlipReaderPanel(pack: LanguagePack) {
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
+                    if (state.summary.isNotEmpty()) {
+                        Text(
+                            text = stringResource(R.string.slip_summary),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        state.summary.forEach { bullet ->
+                            Text(
+                                text = "\u2022 $bullet",
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
                     Text(
                         text = stringResource(R.string.slip_original),
                         style = MaterialTheme.typography.labelLarge,

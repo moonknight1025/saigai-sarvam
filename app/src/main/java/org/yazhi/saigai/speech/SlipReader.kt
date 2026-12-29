@@ -29,6 +29,8 @@ sealed interface SlipState {
         val original: String,
         val translated: String?,
         val translationDropped: Boolean,
+        /** Plain-language bullets in the pack language; empty when none passed the guards. */
+        val summary: List<String>,
     ) : SlipState
 
     data object Empty : SlipState
@@ -85,7 +87,7 @@ class SlipReader(
                     finished.text.isBlank() -> SlipState.Empty
                     else -> {
                         val text = finished.text
-                        withContext(Dispatchers.IO) { translate(text, targetLanguage) }
+                        withContext(Dispatchers.IO) { analyse(text, targetLanguage) }
                     }
                 }
             } catch (offline: IOException) {
@@ -103,19 +105,56 @@ class SlipReader(
     }
 
     /**
-     * Translation is best effort: the original is already in hand, so any failure
-     * here just means the original is shown alone.
+     * Both the translation and the bullet summary are best effort: the original is
+     * already in hand, so any failure here just means that piece is left out.
      */
-    private fun translate(original: String, targetLanguage: String): SlipState.Ready {
-        if (targetLanguage == ENGLISH || original.length > MAX_TRANSLATE_CHARS) {
-            return SlipState.Ready(original, null, translationDropped = targetLanguage != ENGLISH)
-        }
+    private fun analyse(original: String, targetLanguage: String): SlipState.Ready {
+        val summary = summarise(original, targetLanguage)
+        val translated = translateIfSafe(original, targetLanguage)
+        return SlipState.Ready(
+            original = original,
+            translated = translated,
+            translationDropped = targetLanguage != ENGLISH && translated == null,
+            summary = summary,
+        )
+    }
+
+    private fun translateIfSafe(original: String, targetLanguage: String): String? {
+        if (targetLanguage == ENGLISH || original.length > MAX_TRANSLATE_CHARS) return null
         return try {
             val raw = client.translate(original, AUTO, targetLanguage)
-            val kept = SlipText.translationIfSafe(original, raw)
-            SlipState.Ready(original, kept, translationDropped = kept == null)
+            SlipText.translationIfSafe(original, raw)
         } catch (error: Exception) {
-            SlipState.Ready(original, null, translationDropped = true)
+            null
+        }
+    }
+
+    /**
+     * 105B turns the machine-read text into 2-5 English bullets; every number is
+     * kept, then Mayura puts the bullets in the pack language. Both steps pass the
+     * same strict number guard against the original slip text.
+     */
+    private fun summarise(original: String, targetLanguage: String): List<String> {
+        if (original.length > MAX_SUMMARY_INPUT_CHARS) return emptyList()
+        return try {
+            val raw = client.simplify(original, SUMMARY_PROMPT)
+            val english = SlipText.summaryIfSafe(original, raw)
+            if (english.isEmpty() || targetLanguage == ENGLISH) {
+                english
+            } else {
+                // Translate bullet by bullet: Mayura collapses newlines, and keeping
+                // one call per bullet preserves the list layout.
+                val translated = english.map { bullet ->
+                    client.translate(bullet, ENGLISH, targetLanguage).trim()
+                }
+                if (translated.any { it.isBlank() }) {
+                    emptyList()
+                } else {
+                    SlipText.summaryIfSafe(original, translated.joinToString("\n"))
+                }
+            }
+        } catch (error: Exception) {
+            emptyList()
         }
     }
 
@@ -132,6 +171,17 @@ class SlipReader(
 
         /** Matches the proxy's /v1/translate cap. */
         const val MAX_TRANSLATE_CHARS = 1000
+
+        /** Leaves room for the summary prompt inside the proxy's 4,000-char prompt cap. */
+        const val MAX_SUMMARY_INPUT_CHARS = 3000
+
+        const val SUMMARY_PROMPT = """Summarize ONE prescription, bank slip or receipt for a Deaf reader as short bullet points in English.
+
+Rules:
+1. Output 2 to 5 bullet points, one per line, each starting with "- ". No heading, no preamble, no explanation.
+2. Keep every number, dose, amount, date, time and name EXACTLY as printed. Write quantities as digits as they appear; never round, convert, spell out or drop one.
+3. Do not add advice, diagnosis, causes or facts that are not in the slip.
+4. Use short everyday words; each bullet under 15 words."""
 
         /** Long edge of the uploaded photo: enough for print, far under the 4 MB cap. */
         const val MAX_EDGE_PX = 1600
@@ -187,4 +237,35 @@ object SlipText {
             null
         }
     }
+
+    private const val MAX_BULLETS = 5
+
+    /**
+     * Bullet lines from a summary, or an empty list when the summary lost, changed
+     * or invented any number on the slip (the same guard as the translation).
+     */
+    fun summaryIfSafe(original: String, raw: String): List<String> {
+        val bullets = parseBullets(raw)
+        if (bullets.isEmpty()) return emptyList()
+        return if (ReplySimplifier.preservesNumbers(original, bullets.joinToString("\n"))) {
+            bullets
+        } else {
+            emptyList()
+        }
+    }
+
+    /** Splits model output into clean bullet strings: strips "-", "•", "1." etc. */
+    fun parseBullets(raw: String): List<String> =
+        raw.lines()
+            .map { line ->
+                line.trim()
+                    .removePrefix("-")
+                    .removePrefix("•")
+                    .removePrefix("*")
+                    .trim()
+                    .replace(Regex("^\\d+[.)]\\s*"), "")
+                    .trim()
+            }
+            .filter { it.isNotEmpty() }
+            .take(MAX_BULLETS)
 }

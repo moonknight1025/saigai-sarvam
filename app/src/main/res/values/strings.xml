@@ -98,6 +98,7 @@
     <string name="slip_notice">Pick a photo of a prescription, form or receipt. Only that photo is sent to Sarvam, through our proxy.</string>
     <string name="slip_pick">Pick a photo</string>
     <string name="slip_reading">Reading the slip…</string>
+    <string name="slip_summary">Summary</string>
     <string name="slip_original">Text on the slip</string>
     <string name="slip_translated">In your language</string>
     <string name="slip_translate_skipped">The translation changed a number or the slip was too long, so only the original is shown.</string>

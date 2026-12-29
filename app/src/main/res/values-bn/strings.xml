@@ -81,6 +81,7 @@
     <string name="slip_notice">প্রেসক্রিপশন, ফর্ম বা রসিদের ছবি বেছে নিন। শুধু সেই ছবিটিই আমাদের প্রক্সির মাধ্যমে Sarvam-এ পাঠানো হয়।</string>
     <string name="slip_pick">ছবি বেছে নিন</string>
     <string name="slip_reading">স্লিপ পড়া হচ্ছে…</string>
+    <string name="slip_summary">সারসংক্ষেপ</string>
     <string name="slip_original">স্লিপে যা লেখা</string>
     <string name="slip_translated">আপনার ভাষায়</string>
     <string name="slip_translate_skipped">অনুবাদে কোনো সংখ্যা বদলে গেছে বা স্লিপটি খুব লম্বা, তাই শুধু মূল লেখা দেখানো হয়েছে।</string>

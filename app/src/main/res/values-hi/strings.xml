@@ -83,6 +83,7 @@
     <string name="slip_notice">पर्चे, फ़ॉर्म या रसीद की फ़ोटो चुनें। सिर्फ़ वही फ़ोटो हमारे प्रॉक्सी से Sarvam को भेजी जाती है।</string>
     <string name="slip_pick">फ़ोटो चुनें</string>
     <string name="slip_reading">पर्ची पढ़ी जा रही है…</string>
+    <string name="slip_summary">सारांश</string>
     <string name="slip_original">पर्ची पर लिखा है</string>
     <string name="slip_translated">आपकी भाषा में</string>
     <string name="slip_translate_skipped">अनुवाद में कोई संख्या बदल गई या पर्ची बहुत लंबी थी, इसलिए सिर्फ़ मूल पाठ दिखाया गया है।</string>

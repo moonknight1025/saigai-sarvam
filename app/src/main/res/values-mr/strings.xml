@@ -81,6 +81,7 @@
     <string name="slip_notice">औषधाची चिठ्ठी, अर्ज किंवा पावतीचा फोटो निवडा. फक्त तोच फोटो आमच्या प्रॉक्सीद्वारे Sarvam कडे पाठवला जातो.</string>
     <string name="slip_pick">फोटो निवडा</string>
     <string name="slip_reading">चिठ्ठी वाचत आहे…</string>
+    <string name="slip_summary">सारांश</string>
     <string name="slip_original">चिठ्ठीवर लिहिलेले</string>
     <string name="slip_translated">तुमच्या भाषेत</string>
     <string name="slip_translate_skipped">भाषांतरात एखादी संख्या बदलली किंवा चिठ्ठी खूप लांब होती, म्हणून फक्त मूळ मजकूर दाखवला आहे.</string>

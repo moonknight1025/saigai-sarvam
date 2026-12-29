@@ -83,6 +83,7 @@
     <string name="slip_notice">మందుల చీటీ, ఫారం లేదా రసీదు ఫోటోను ఎంచుకోండి. ఆ ఫోటో మాత్రమే మా ప్రాక్సీ ద్వారా Sarvam కు వెళ్తుంది.</string>
     <string name="slip_pick">ఫోటో ఎంచుకోండి</string>
     <string name="slip_reading">చీటీ చదువుతోంది…</string>
+    <string name="slip_summary">సారాంశం</string>
     <string name="slip_original">చీటీలో ఉన్నది</string>
     <string name="slip_translated">మీ భాషలో</string>
     <string name="slip_translate_skipped">అనువాదంలో సంఖ్య మారింది లేదా చీటీ చాలా పొడవుగా ఉంది, అందుకే అసలు పాఠ్యం మాత్రమే చూపబడింది.</string>

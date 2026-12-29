@@ -32,7 +32,7 @@ Five ways to get a message across, in the order they were built:
 | **Quick Cards** | 20 hospital/bank/emergency/general phrases. Tap a card, it speaks. Audio for all 11 packs is pre-generated with Sarvam Bulbul and bundled (220 clips), so it works with the radio off. |
 | **Word chips** | Tap meanings (PAIN, HEAD, MEDICINE…). Sarvam 105B composes one short English sentence; Sarvam **Mayura** translates it into the selected pack language; **nothing is spoken until the user confirms**. |
 | **Staff speech** | Hold the mic. Saaras v4 transcribes, 105B shortens the reply, and the original transcript always stays visible. Any rewrite that changes a number or dose is thrown away. |
-| **Read a slip** | The clerk hands over a prescription, form or receipt. Pick a photo: Sarvam **Vision** (Document AI) reads it, Mayura puts it in your language, and the same number guard applies. The machine-read original always stays on screen, with a reminder to check doses and amounts with staff. |
+| **Read a slip** | The clerk hands over a prescription, form or receipt. Pick a photo: Sarvam **Vision** (Document AI) reads it, 105B turns it into short bullet points (**Summary**), Mayura puts the bullets and the text in your language, and the same number guard applies to both. The machine-read original always stays on screen, with a reminder to check doses and amounts with staff. |
 | **Hand signs (prototype)** | 8 static signs from the on-device MediaPipe landmarks, nearest-neighbour with an "unknown" gate. A 52-sample baseline for 5 signs ships in the APK; the other 3 are recorded in-app. Not validated by ISL signers. |
 
 ## Try it
@@ -41,11 +41,11 @@ Five ways to get a message across, in the order they were built:
 
 **No build needed — install the released APK:**
 
-[**Download Saigai 0.4.0 — Prism meaning check + slip reader (arm64)**](https://github.com/moonknight1025/saigai-sarvam/releases/download/v0.4.0-hackathon/saigai-0.4.0-hackathon-arm64-debug.apk) · [release page](https://github.com/moonknight1025/saigai-sarvam/releases/tag/v0.4.0-hackathon)
+[**Download Saigai 0.5.0 — slip summary + Prism + Vision (arm64)**](https://github.com/moonknight1025/saigai-sarvam/releases/download/v0.5.0-hackathon/saigai-0.5.0-hackathon-arm64-debug.apk) · [release page](https://github.com/moonknight1025/saigai-sarvam/releases/tag/v0.5.0-hackathon)
 
-- 60 MB, `versionCode 5` / `0.4.0-hackathon`, debug-signed, Android 8+ **arm64** phone (verified on a Samsung S20 FE, Android 13 — 0.4.0 slip reader + Prism-gated word chips included — and an Android 15 emulator).
+- 60 MB, `versionCode 6` / `0.5.0-hackathon`, debug-signed, Android 8+ **arm64** phone (verified on a Samsung S20 FE, Android 13 — 0.4.0 slip reader + Prism-gated word chips included — and an Android 15 emulator).
 - Open the APK on the phone, allow "install unknown apps" when prompted, then grant **camera** and **microphone** on first launch.
-- SHA-256: `bdd09feca2a4fed27b2288ea99b90ba87a49b9a0d2c440d8d04b8ba1402212d6`.
+- SHA-256: `a9c89333a3ddef414a94dd4954a37ff159b4d719600f22cdb0805d6331c7d54c`.
 
 Build it yourself:
 
@@ -143,7 +143,7 @@ Not built yet: **ISL phrase classification** (needs the uncollected M0 dataset �
 python scripts/fetch_hand_model.py   # one-off: 7.8 MB MediaPipe model into assets/
 python scripts/check_m1.py           # static checks; no Android SDK needed
 ./build-debug.sh                     # or build-debug.bat on Windows; pins JDK 17
-./gradlew :app:testDebugUnitTest     # 41 JVM unit tests
+./gradlew :app:testDebugUnitTest     # 50 JVM unit tests
 python scripts/eval_signs.py         # leave-one-out accuracy + gate margins for the sign baseline
 ./gradlew :app:lintDebug             # Android lint: 0 errors expected
 ```

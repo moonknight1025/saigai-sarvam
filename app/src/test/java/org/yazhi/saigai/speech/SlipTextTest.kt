@@ -42,4 +42,48 @@ class SlipTextTest {
     fun `blank translation is dropped`() {
         assertNull(SlipText.translationIfSafe("Take rest", "   "))
     }
+
+
+    @Test
+    fun `parseBullets strips list markers and caps at five bullets`() {
+        val raw = """
+            -
+            - Tab. Paracetamol 500 mg
+            1. Take 1 tablet twice a day after food
+            * Date: 28-12-2026
+            • Dr. S. Mehta
+            - Unnecessary sixth bullet
+        """.trimIndent()
+        assertEquals(
+            listOf(
+                "Tab. Paracetamol 500 mg",
+                "Take 1 tablet twice a day after food",
+                "Date: 28-12-2026",
+                "Dr. S. Mehta",
+                "Unnecessary sixth bullet",
+            ),
+            SlipText.parseBullets(raw),
+        )
+    }
+
+    @Test
+    fun `summary is kept only when every slip number survives in the bullets`() {
+        val slip = "Patient R Kumar Date: 28-12-2026\nTab. Paracetamol 500 mg\nTake 1 tablet twice a day"
+        val good = "- Patient R Kumar, date 28-12-2026\n- Paracetamol 500 mg\n- Take 1 tablet twice a day"
+        assertEquals(
+            listOf("Patient R Kumar, date 28-12-2026", "Paracetamol 500 mg", "Take 1 tablet twice a day"),
+            SlipText.summaryIfSafe(slip, good),
+        )
+        val dropped = "- Paracetamol 500 mg\n- Take 1 tablet twice a day"
+        assertEquals(emptyList<String>(), SlipText.summaryIfSafe(slip, dropped))
+        val changed = "- Patient R Kumar, date 28-12-2026\n- Paracetamol 250 mg\n- Take 1 tablet twice a day"
+        assertEquals(emptyList<String>(), SlipText.summaryIfSafe(slip, changed))
+    }
+
+    @Test
+    fun `blank summary yields no bullets`() {
+        assertEquals(emptyList<String>(), SlipText.summaryIfSafe("Take 500 mg", "   "))
+    }
+
+
 }

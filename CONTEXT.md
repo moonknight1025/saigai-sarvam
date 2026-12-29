@@ -54,6 +54,21 @@ build on `06b878e` + the sign baseline; all five Indian languages shipped):
   `#0B3D91`, amber waves removed, adaptive foreground/background, monochrome and
   the API 24-25 `mipmap-anydpi` fallbacks all rewritten. Verified on the S20 FE
   App info screen (new icon shown); README icon re-rendered from the new shapes.
+- **0.5.0 — slip summary, staff language fix, CI (28 Dec):** Read a slip now adds a
+  bullet **Summary**: 105B summarises the Document AI text into 2–5 English bullets
+  (numbers kept; strict guard: summary numeric tokens must equal the slip's),
+  then Mayura translates bullet-by-bullet into the pack language (newline-safe;
+  joined translated bullets must also keep every number). New string
+  `slip_summary` in all 11 locales. Staff speech rewrite prompt now uses
+  `ReplySimplifier.languageName` for all 11 pack languages instead of only
+  Tamil/English. Added `.github/workflows/ci.yml` (proxy tests, check_m1,
+  eval_signs, Gradle tests + lint). Gates: 50 JVM tests, check_m1 OK, lint 0
+  errors/8 pin warnings. Live proxy check of the summary flow: 105B returned 4
+  bullets with all numbers (500, 28-12-2026) and per-bullet Mayura → Tamil kept
+  every number. **Not yet verified in the app UI on a device** — the S20 FE was
+  locked (secure bouncer) at test time and the emulator was stuck in system UI
+  ANR dialogs. Version 0.5.0-hackathon / versionCode 6; release v0.5.0 published
+  (SHA-256 `a9c89333…c7d54c`).
 - **0.4.0 — Prism, Vision, slip reader (applied from Valav/Claude patch, 28 Dec):**
   5 commits applied cleanly (`git am`): proxy `/v1/check` (Sarvam Prism, fixed
   questions, pass ≥ 0.9, fail closed), `/v1/chat` Token Factory `gemma4` fallback

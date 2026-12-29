@@ -83,6 +83,7 @@
     <string name="slip_notice">ಔಷಧ ಚೀಟಿ, ಅರ್ಜಿ ಅಥವಾ ರಸೀದಿಯ ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ. ಆ ಫೋಟೋ ಮಾತ್ರ ನಮ್ಮ ಪ್ರಾಕ್ಸಿ ಮೂಲಕ Sarvam ಗೆ ಹೋಗುತ್ತದೆ.</string>
     <string name="slip_pick">ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ</string>
     <string name="slip_reading">ಚೀಟಿ ಓದಲಾಗುತ್ತಿದೆ…</string>
+    <string name="slip_summary">ಸಾರಾಂಶ</string>
     <string name="slip_original">ಚೀಟಿಯಲ್ಲಿರುವುದು</string>
     <string name="slip_translated">ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ</string>
     <string name="slip_translate_skipped">ಅನುವಾದದಲ್ಲಿ ಸಂಖ್ಯೆ ಬದಲಾಯಿತು ಅಥವಾ ಚೀಟಿ ತುಂಬಾ ಉದ್ದವಿತ್ತು, ಆದ್ದರಿಂದ ಮೂಲ ಪಠ್ಯ ಮಾತ್ರ ತೋರಿಸಲಾಗಿದೆ.</string>
