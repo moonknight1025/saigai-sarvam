@@ -152,8 +152,7 @@ build on `06b878e` + the sign baseline; all five Indian languages shipped):
 - **2026-12-29 — final submission prep:** repo is public on `main` with release
   `v0.5.0-hackathon` (arm64 APK) and live page
   <https://moonknight1025.github.io/saigai-sarvam/>; README documents every Sarvam
-  product/model and the build/run steps; `docs/demo/SUBMISSION_PACK.md` has
-  copy-paste form answers and the pre-submit checklist; `docs/demo/DEMO_SCRIPT.md`
+  product/model and the build/run steps; `docs/demo/DEMO_SCRIPT.md`
   updated to cover the 0.5.0 slip reader and fix the sign baseline count (5 of 8).
   No API keys in repo or history (`.env`/`.dev.vars` ignored; key lives in the
   Worker secret). Remaining: record the ~2-minute demo video and paste every

@@ -16,7 +16,6 @@ Colours follow the Yazhi doc convention: **green** = living state, **blue** = fr
 | [`decisions/DESIGN_NOTE_sign_data.md`](decisions/DESIGN_NOTE_sign_data.md) | orange | Provisional decision | You are wondering why no external ISL dataset was downloaded, what the sign baseline contains, or how to record and commit more samples. |
 | [`guides/BUILD_AND_RUN.md`](guides/BUILD_AND_RUN.md) | green | How-to / runbook | You are building the APK or running device checks. |
 | [`demo/DEMO_SCRIPT.md`](demo/DEMO_SCRIPT.md) | green | Shot list | You are recording the two-minute demo. |
-| [`demo/SUBMISSION_PACK.md`](demo/SUBMISSION_PACK.md) | green | Submission checklist | You are filling in the final-submission form. |
 
 ## Not docs
 
