@@ -65,10 +65,15 @@ build on `06b878e` + the sign baseline; all five Indian languages shipped):
   eval_signs, Gradle tests + lint). Gates: 50 JVM tests, check_m1 OK, lint 0
   errors/8 pin warnings. Live proxy check of the summary flow: 105B returned 4
   bullets with all numbers (500, 28-12-2026) and per-bullet Mayura → Tamil kept
-  every number. **Not yet verified in the app UI on a device** — the S20 FE was
-  locked (secure bouncer) at test time and the emulator was stuck in system UI
-  ANR dialogs. Version 0.5.0-hackathon / versionCode 6; release v0.5.0 published
-  (SHA-256 `a9c89333…c7d54c`).
+  every number. **2026-12-29 device check on the S20 FE (v0.5.0):** installed build launched,
+  Quick Cards rendered and played bundled MediaPlayer audio in English and
+  Hindi (AudioTrack EOS logged), word chips `pain` + `medicine` hit the
+  fail-closed Prism notice once ("The sentence added something you did not
+  choose…") then succeeded on retry with "Nothing is spoken until you confirm"
+  and "Speak it" creating/playing the dynamic Bulbul clip; 0 crashes in
+  `logcat -b crash`. The new **Read a slip Summary bullets UI was not exercised
+  in this pass** (still pending). Version 0.5.0-hackathon / versionCode 6;
+  release v0.5.0 published (SHA-256 `a9c89333…c7d54c`).
 - **0.4.0 — Prism, Vision, slip reader (applied from Valav/Claude patch, 28 Dec):**
   5 commits applied cleanly (`git am`): proxy `/v1/check` (Sarvam Prism, fixed
   questions, pass ≥ 0.9, fail closed), `/v1/chat` Token Factory `gemma4` fallback
