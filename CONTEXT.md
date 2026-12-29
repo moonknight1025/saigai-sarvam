@@ -163,6 +163,14 @@ build on `06b878e` + the sign baseline; all five Indian languages shipped):
   Worker secret). Remaining: record the ~2-minute demo video and paste every
   member's name/email into the Tally form before Dec 29, 11:59 PM IST.
 
+- **2026-12-29 — 0.5.1-hackathon (versionCode 7):** Read a slip summary now targets the
+  prescribed medicines and their dosage (medicine, strength, how many, how often,
+  when, how many days) for prescriptions, and key amounts/dates/lines for other slips.
+  Prompt forbids describing appearance (handwriting, ink, paper, layout, image
+  quality); `SlipText.isAppearanceBullet` also drops such bullets before the strict
+  number guard. 3 new unit tests (53 total). README + live page point at the new APK
+  (SHA-256 `f6f53c04…2192fa49`). Slip summary UI still not exercised on device.
+
 Still not device-confirmed: live recognition of the two new signs (`where-atm`,
 `help-urgently`) with a hand in front of the camera — only the recorder counts
 were checked on device — and any native-speaker review of hi/kn/te/ml. `M7`:

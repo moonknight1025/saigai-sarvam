@@ -12,8 +12,8 @@ android {
         applicationId = "org.yazhi.saigai"
         minSdk = 24
         targetSdk = 35
-        versionCode = 6
-        versionName = "0.5.0-hackathon"
+        versionCode = 7
+        versionName = "0.5.1-hackathon"
     }
 
     buildTypes {

@@ -178,10 +178,13 @@ class SlipReader(
         const val SUMMARY_PROMPT = """Summarize ONE prescription, bank slip or receipt for a Deaf reader as short bullet points in English.
 
 Rules:
-1. Output 2 to 5 bullet points, one per line, each starting with "- ". No heading, no preamble, no explanation.
-2. Keep every number, dose, amount, date, time and name EXACTLY as printed. Write quantities as digits as they appear; never round, convert, spell out or drop one.
-3. Do not add advice, diagnosis, causes or facts that are not in the slip.
-4. Use short everyday words; each bullet under 15 words."""
+1. If this is a prescription, the bullets must be about the prescribed medicines and their dosage: medicine name, strength, how many tablets/doses, how often, when (before/after food) and for how many days. Put the medicine and its dosage in the same bullet where possible.
+2. If this is a bank slip, receipt or form instead, list the key amounts, dates, reference numbers and what each line means.
+3. NEVER describe how the slip looks: no mention of handwriting, ink, print, paper, layout, image quality, scan, photo, stamp, signature or "the document/prescription says". Only report facts a Deaf reader needs to act on.
+4. Output 2 to 5 bullet points, one per line, each starting with "- ". No heading, no preamble, no explanation.
+5. Keep every number, dose, amount, date, time and name EXACTLY as printed. Write quantities as digits as they appear; never round, convert, spell out or drop one. Include the patient/reference details needed so every printed number still appears somewhere in the bullets.
+6. Do not add advice, diagnosis, causes or facts that are not in the slip.
+7. Use short everyday words; each bullet under 15 words."""
 
         /** Long edge of the uploaded photo: enough for print, far under the 4 MB cap. */
         const val MAX_EDGE_PX = 1600
@@ -245,7 +248,7 @@ object SlipText {
      * or invented any number on the slip (the same guard as the translation).
      */
     fun summaryIfSafe(original: String, raw: String): List<String> {
-        val bullets = parseBullets(raw)
+        val bullets = parseBullets(raw).filterNot { isAppearanceBullet(it) }
         if (bullets.isEmpty()) return emptyList()
         return if (ReplySimplifier.preservesNumbers(original, bullets.joinToString("\n"))) {
             bullets
@@ -253,6 +256,18 @@ object SlipText {
             emptyList()
         }
     }
+
+    private val APPEARANCE = Regex(
+        """\b(handwrit\w*|written by hand|hand-written|ink|paper|printed|printing|print|photograph\w*|photo\w*|scan\w*|blurry|blurred|illegible|legible|letterhead|layout|font|typeface|looks? like|appears? to be|signature|stamp)\b""",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /**
+     * True for bullets that describe how the slip looks rather than what it says.
+     * Prescription summaries must be about medicines and dosage, not paper or
+     * handwriting; these lines are dropped before the number guard runs.
+     */
+    fun isAppearanceBullet(line: String): Boolean = APPEARANCE.containsMatchIn(line)
 
     /** Splits model output into clean bullet strings: strips "-", "•", "1." etc. */
     fun parseBullets(raw: String): List<String> =

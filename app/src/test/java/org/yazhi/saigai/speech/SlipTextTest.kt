@@ -85,5 +85,31 @@ class SlipTextTest {
         assertEquals(emptyList<String>(), SlipText.summaryIfSafe("Take 500 mg", "   "))
     }
 
+    @Test
+    fun `appearance bullets are dropped so prescription summary is medicines and dosage`() {
+        val slip = "Tab. Paracetamol 500 mg\nTake 1 tablet twice a day after food"
+        val raw = """
+            - The prescription is handwritten on white paper in blue ink
+            - Paracetamol 500 mg - take 1 tablet twice a day after food
+            - Printed photo is blurry but legible
+        """.trimIndent()
+        assertEquals(
+            listOf("Paracetamol 500 mg - take 1 tablet twice a day after food"),
+            SlipText.summaryIfSafe(slip, raw),
+        )
+    }
 
+    @Test
+    fun `summary with only appearance bullets yields nothing`() {
+        val slip = "Tab. Paracetamol 500 mg\nTake 1 tablet twice a day"
+        val raw = "- Handwritten prescription on a white paper\n- Scanned photo of the form"
+        assertEquals(emptyList<String>(), SlipText.summaryIfSafe(slip, raw))
+    }
+
+    @Test
+    fun `medicine names and dosage lines are not treated as appearance`() {
+        assertEquals(false, SlipText.isAppearanceBullet("Paracetamol 500 mg - 1 tablet twice a day after food"))
+        assertEquals(false, SlipText.isAppearanceBullet("Take 2 tablets daily for 5 days"))
+        assertEquals(true, SlipText.isAppearanceBullet("The slip is handwritten in ink"))
+    }
 }

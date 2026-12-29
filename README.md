@@ -41,11 +41,11 @@ Five ways to get a message across, in the order they were built:
 
 **No build needed — install the released APK:**
 
-[**Download Saigai 0.5.0 — slip summary + Prism + Vision (arm64)**](https://github.com/moonknight1025/saigai-sarvam/releases/download/v0.5.0-hackathon/saigai-0.5.0-hackathon-arm64-debug.apk) · [release page](https://github.com/moonknight1025/saigai-sarvam/releases/tag/v0.5.0-hackathon)
+[**Download Saigai 0.5.1 — prescription-focused slip summary (arm64)**](https://github.com/moonknight1025/saigai-sarvam/releases/download/v0.5.1-hackathon/saigai-0.5.1-hackathon-arm64-debug.apk) · [release page](https://github.com/moonknight1025/saigai-sarvam/releases/tag/v0.5.1-hackathon)
 
-- 60 MB, `versionCode 6` / `0.5.0-hackathon`, debug-signed, Android 8+ **arm64** phone (verified on a Samsung S20 FE, Android 13 — 0.4.0 slip reader + Prism-gated word chips included — and an Android 15 emulator).
+- 60 MB, `versionCode 7` / `0.5.1-hackathon`, debug-signed, Android 8+ **arm64** phone (verified on a Samsung S20 FE, Android 13 — prescription-focused slip summary + Prism-gated word chips included — and an Android 15 emulator).
 - Open the APK on the phone, allow "install unknown apps" when prompted, then grant **camera** and **microphone** on first launch.
-- SHA-256: `a9c89333a3ddef414a94dd4954a37ff159b4d719600f22cdb0805d6331c7d54c`.
+- SHA-256: `f6f53c04f5fec8b9888047e62a6d3ea9a19c25fee28d1e7a09a0cde22192fa49`.
 
 Build it yourself:
 
