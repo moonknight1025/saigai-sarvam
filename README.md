@@ -87,7 +87,6 @@ Why no external ISL dataset is used, and what the baseline scores: [`docs/decisi
 | **Saaras** (speech to text) | `saaras:v4` | The staff member's speech → transcript captions | `speech/StaffSpeechClient.kt` → proxy `/v1/stt` |
 | **Sarvam 105B** (chat) | `sarvam-105b-conversations` | Word chips → one English sentence; simplifying the staff reply | `speech/WordSentenceClient.kt`, `speech/StaffSpeechClient.kt` → proxy `/v1/chat` |
 | **Mayura** (translate) | `mayura:v1` | The word-chip sentence → translated into the selected Indian language, with the same number guard (falls back to English if a number changes) | `speech/WordSentenceClient.kt`, `speech/ProxyClient.kt` → proxy `/v1/translate` |
-
 | **Sarvam Prism** (decisions) | `sarvam-prism` | A second guard after the number guard: a staff rewrite or a word-chip sentence is shown only if Prism says, with p ≥ 0.9, that it kept the meaning and added nothing. If the check cannot run, the generated text is not used | `speech/StaffSpeechClient.kt`, `speech/WordSentenceClient.kt` → proxy `/v1/check` |
 | **Document AI** (Sarvam Vision) | `sarvam-vision-v1` | Read a slip: photo → text | `speech/SlipReader.kt`, `ui/SlipReaderPanel.kt` → proxy `/v1/doc/parse`, `/v1/doc/result` |
 | **Token Factory** (open weights) | `gemma4` | Fallback for word chips and staff rewrites when 105B is overloaded or down, chosen by the proxy only | proxy `src/handler.js` (`handleChat`) |
@@ -206,7 +205,7 @@ which pin JDK 17 for the build only. See [`docs/guides/BUILD_AND_RUN.md`](docs/g
 
 - **Camera frames and hand landmarks never leave the device.** They are not inputs to any network call.
 - **Staff audio and text do.** They go app → Saigai proxy → Sarvam (`saaras:v4`, then `sarvam-105b`). Neither the app nor the Worker stores a recording. This is stated in-app and in [`DESIGN_NOTE_v1.1.md`](docs/decisions/DESIGN_NOTE_v1.1.md).
-- No analytics SDK, no advertising ID. `scripts/check_m1.py` fails if `AD_ID` or `ACCESS_NETWORK_STATE` appears, and fails if any of the 40 bundled clips is missing.
+- No analytics SDK, no advertising ID. `scripts/check_m1.py` fails if `AD_ID` or `ACCESS_NETWORK_STATE` appears, and fails if any of the 220 bundled clips is missing.
 - ISL gesture definitions are **pending** sign-off by qualified ISL contributors (M0); Tamil wording was reviewed by a native speaker on 28 Dec 2026. Until ISL review lands, treat the signs as unvalidated output.
 - Saigai is **not** a certified interpreter and **not** a medical or legal tool.
 
